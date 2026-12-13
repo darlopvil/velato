@@ -13,7 +13,6 @@ import (
 // it comes.
 type uiText struct {
 	Lang              string
-	Tagline           string
 	SearchLabel       string
 	SearchPlaceholder string
 	SearchButton      string
@@ -26,11 +25,22 @@ type uiText struct {
 	TooManyTitle      string
 	// TooManyMessage takes the seconds to wait.
 	TooManyMessage string
-	AboutSections  []aboutSection
+	PausedTitle    string
+	// PausedMessage takes the minutes to wait.
+	PausedMessage        string
+	UpstreamErrorTitle   string
+	UpstreamErrorMessage string
+	ReadErrorTitle       string
+	ReadErrorMessage     string
+	AboutSections        []aboutSection
 }
 
 func (t uiText) tooManyMessage(secs int) string {
 	return fmt.Sprintf(t.TooManyMessage, secs)
+}
+
+func (t uiText) pausedMessage(mins int) string {
+	return fmt.Sprintf(t.PausedMessage, max(mins, 1))
 }
 
 // aboutSection is one block of the /about page: a heading, a list if it
@@ -46,9 +56,8 @@ type aboutSection struct {
 type pageData struct {
 	Title   string
 	Message string
-	// Home hides the header search box on the home page, which has its
-	// own big one.
-	Home bool
+	// Menu is the category tree, on pages that show it.
+	Menu []*menuNode
 }
 
 var templateFuncs = template.FuncMap{

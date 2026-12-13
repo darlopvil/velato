@@ -103,10 +103,6 @@ button,
   cursor: pointer;
 }
 
-.search.big { max-width: 560px; margin: 0 auto; }
-.search.big input,
-.search.big button { padding: 12px 16px; font-size: 18px; }
-
 /* ---------- content ---------- */
 
 main {
@@ -117,11 +113,39 @@ main {
   padding: 24px 16px;
 }
 
-.welcome { text-align: center; padding: 12vh 0 8vh; }
+/* ---------- shop window ---------- */
 
-.wordmark { margin: 0; font: italic 64px/1 var(--serif); font-weight: normal; }
+.department { margin-bottom: 40px; }
 
-.tagline { margin: 12px 0 32px; color: var(--muted); }
+.department h2 { margin: 0 0 16px; font: italic 30px/1.2 var(--serif); font-weight: normal; }
+
+.department h2 a { color: var(--text); text-decoration: none; }
+
+.categories {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.category {
+  padding: 14px 16px;
+  border-radius: var(--radius);
+  background: var(--panel);
+}
+
+.category-name { color: var(--accent); font-weight: 600; text-decoration: none; }
+
+.subcategories { margin: 8px 0 0; padding: 0; list-style: none; font-size: 14px; }
+
+.subcategories li { margin-top: 4px; }
+
+.subcategories a { color: var(--text); text-decoration: none; }
+
+.department a:hover,
+.department a:focus-visible { text-decoration: underline; }
 
 .text { max-width: 680px; }
 

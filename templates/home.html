@@ -1,11 +1,22 @@
 {{define "content"}}
-<section class="welcome">
-  <h1 class="wordmark">velato</h1>
-  <p class="tagline">{{ui.Tagline}}</p>
-  <form class="search big" action="/es/search/" method="get" role="search">
-    <label class="hidden" for="q">{{ui.SearchLabel}}</label>
-    <input id="q" type="search" name="q" placeholder="{{ui.SearchPlaceholder}}" maxlength="200" autofocus>
-    <button type="submit">{{ui.SearchButton}}</button>
-  </form>
+<h1 class="hidden">velato</h1>
+{{range .Menu}}
+<section class="department">
+  <h2><a href="{{.Path}}">{{.Label}}</a></h2>
+  {{if .Children}}
+  <ul class="categories">
+    {{range .Children}}
+    <li class="category">
+      <a class="category-name" href="{{.Path}}">{{.Label}}</a>
+      {{if .Children}}
+      <ul class="subcategories">
+        {{range .Children}}<li><a href="{{.Path}}">{{.Label}}</a></li>{{end}}
+      </ul>
+      {{end}}
+    </li>
+    {{end}}
+  </ul>
+  {{end}}
 </section>
+{{end}}
 {{end}}

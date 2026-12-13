@@ -12,13 +12,11 @@
 <header class="top">
   <div class="bar">
     <a class="brand" href="/es/">velato</a>
-    {{if not .Home}}
     <form class="search" action="/es/search/" method="get" role="search">
-      <label class="hidden" for="q-top">{{ui.SearchLabel}}</label>
-      <input id="q-top" type="search" name="q" placeholder="{{ui.SearchPlaceholder}}" maxlength="200">
+      <label class="hidden" for="q">{{ui.SearchLabel}}</label>
+      <input id="q" type="search" name="q" placeholder="{{ui.SearchPlaceholder}}" maxlength="200">
       <button type="submit">{{ui.SearchButton}}</button>
     </form>
-    {{end}}
     <a class="about" href="/about">{{ui.About}}</a>
   </div>
   <div class="lace" aria-hidden="true"></div>

@@ -2,10 +2,11 @@
 
 A lightweight, private, JavaScript-free frontend for [tezenis.com](https://www.tezenis.com). Your browser only talks to velato; velato fetches what you ask for from Tezenis at that moment and shows it as plain HTML, without trackers or ads.
 
-> Work in progress: search, categories and product pages are being built issue by issue.
+> Work in progress: category listings, product pages and search are being built issue by issue.
 
 ## Features
 
+- A shop window: every department and category on the home page, read from Tezenis's own menu at the moment you open it.
 - Your browser only connects to velato.
 - No JavaScript, no cookies, no trackers and no ads.
 - Light: no web fonts and no images of its own.

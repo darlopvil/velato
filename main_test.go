@@ -7,6 +7,15 @@ import (
 	"testing"
 )
 
+// fakeTezenis points the guard at a fake Tezenis for one test.
+func fakeTezenis(t *testing.T, h http.HandlerFunc) {
+	t.Helper()
+	srv := httptest.NewServer(h)
+	old := tezenis
+	tezenis = newUpstream(srv.URL)
+	t.Cleanup(func() { srv.Close(); tezenis = old })
+}
+
 func get(t *testing.T, path string) *httptest.ResponseRecorder {
 	t.Helper()
 	rec := httptest.NewRecorder()
@@ -15,13 +24,17 @@ func get(t *testing.T, path string) *httptest.ResponseRecorder {
 }
 
 func TestPages(t *testing.T) {
+	fakeTezenis(t, func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Cache-Control", "no-cache, no-store, must-revalidate")
+		w.Write([]byte(menuFixture))
+	})
 	cases := []struct {
 		path   string
 		status int
 		want   string
 	}{
-		{"/", http.StatusOK, `action="/es/search/"`},
-		{"/es/", http.StatusOK, `action="/es/search/"`},
+		{"/", http.StatusFound, "/es/"},
+		{"/es/", http.StatusOK, `href="/es/mujer/ropa_interior/sujetadores/"`},
 		{"/about", http.StatusOK, "No es una tienda"},
 		{"/nope", http.StatusNotFound, ui.NotFoundTitle},
 		{"/robots.txt", http.StatusOK, "Disallow: /"},
@@ -39,7 +52,7 @@ func TestPages(t *testing.T) {
 }
 
 func TestHeaders(t *testing.T) {
-	rec := get(t, "/")
+	rec := get(t, "/about")
 	h := rec.Header()
 	if got := h.Get("Content-Security-Policy"); !strings.Contains(got, "script-src 'none'") {
 		t.Errorf("CSP allows scripts: %q", got)
@@ -58,9 +71,53 @@ func TestHeaders(t *testing.T) {
 	}
 }
 
-func TestHomeHasNoScripts(t *testing.T) {
-	if strings.Contains(get(t, "/").Body.String(), "<script") {
-		t.Error("the home page must not contain scripts")
+func TestHome(t *testing.T) {
+	fakeTezenis(t, func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Path != "/es/" {
+			t.Errorf("home asked Tezenis for %s", r.URL.Path)
+		}
+		w.Header().Set("Cache-Control", "no-cache, no-store, must-revalidate")
+		w.Write([]byte(menuFixture))
+	})
+	rec := get(t, "/es/")
+	body := rec.Body.String()
+	if rec.Code != http.StatusOK || rec.Header().Get("Cache-Control") != "no-store" {
+		t.Errorf("status %d, Cache-Control %q", rec.Code, rec.Header().Get("Cache-Control"))
+	}
+	for _, want := range []string{">Mujer</a>", ">Hombre</a>", "Ropa interior y Lencería", `href="/es/mini_me/"`} {
+		if !strings.Contains(body, want) {
+			t.Errorf("home lacks %q", want)
+		}
+	}
+	for _, unwanted := range []string{"<script", "tezenis_app", "/es/account/", "Bañadores", "/es/product/"} {
+		if strings.Contains(body, unwanted) {
+			t.Errorf("home contains %q", unwanted)
+		}
+	}
+}
+
+func TestHomeErrors(t *testing.T) {
+	cases := []struct {
+		name   string
+		h      http.HandlerFunc
+		status int
+		want   string
+	}{
+		{"Tezenis pushes back", func(w http.ResponseWriter, r *http.Request) { w.WriteHeader(http.StatusTooManyRequests) },
+			http.StatusServiceUnavailable, ui.PausedTitle},
+		{"the menu is gone", func(w http.ResponseWriter, r *http.Request) { w.Write([]byte("<html>redesigned</html>")) },
+			http.StatusBadGateway, ui.ReadErrorTitle},
+		{"Tezenis says 404", http.NotFound, http.StatusNotFound, ui.NotFoundTitle},
+	}
+	for _, c := range cases {
+		fakeTezenis(t, c.h)
+		rec := get(t, "/es/")
+		if rec.Code != c.status || !strings.Contains(rec.Body.String(), c.want) {
+			t.Errorf("%s: status %d, want %d with %q", c.name, rec.Code, c.status, c.want)
+		}
+		if rec.Header().Get("Cache-Control") != "no-store" {
+			t.Errorf("%s: error page may be stored", c.name)
+		}
 	}
 }
 

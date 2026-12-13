@@ -65,17 +65,17 @@ func main() {
 func routes() http.Handler {
 	mux := http.NewServeMux()
 
-	// The home page never talks to Tezenis. "/" and the market's home
-	// ("/es/") are the same page.
+	// The market's home is the shop window. "/" goes to it, as tezenis.com
+	// sends its visitors to their market.
+	mux.HandleFunc("GET /es/{$}", home)
+	mux.HandleFunc("GET /{$}", func(w http.ResponseWriter, r *http.Request) {
+		http.Redirect(w, r, "/es/", http.StatusFound)
+	})
 	mux.HandleFunc("/", func(w http.ResponseWriter, r *http.Request) {
-		if r.URL.Path != "/" && r.URL.Path != "/es/" {
-			render(w, http.StatusNotFound, "error", pageData{
-				Title:   ui.NotFoundTitle,
-				Message: ui.NotFoundMessage,
-			})
-			return
-		}
-		render(w, http.StatusOK, "home", pageData{Home: true})
+		render(w, http.StatusNotFound, "error", pageData{
+			Title:   ui.NotFoundTitle,
+			Message: ui.NotFoundMessage,
+		})
 	})
 
 	mux.HandleFunc("/about", func(w http.ResponseWriter, r *http.Request) {

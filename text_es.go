@@ -2,19 +2,24 @@ package main
 
 // ui is the text for the only market served so far, /es/.
 var ui = uiText{
-	Lang:              "es",
-	Tagline:           "Tezenis, ligero y sin rastreadores",
-	SearchLabel:       "Buscar en Tezenis",
-	SearchPlaceholder: "pijama, sujetador, calcetines…",
-	SearchButton:      "Buscar",
-	About:             "Acerca de",
-	NotFoundTitle:     "Página no encontrada",
-	NotFoundMessage:   "Esta dirección no existe.",
-	NotAffiliated:     "velato no tiene relación con Tezenis ni con Calzedonia.",
-	ServerError:       "Error interno",
-	SourceCode:        "Código fuente",
-	TooManyTitle:      "Demasiadas páginas seguidas",
-	TooManyMessage:    "Se han pedido muchas páginas seguidas desde tu conexión. Vuelve a intentarlo dentro de %d s.",
+	Lang:                 "es",
+	SearchLabel:          "Buscar en Tezenis",
+	SearchPlaceholder:    "pijama, sujetador, calcetines…",
+	SearchButton:         "Buscar",
+	About:                "Acerca de",
+	NotFoundTitle:        "Página no encontrada",
+	NotFoundMessage:      "Esta dirección no existe.",
+	NotAffiliated:        "velato no tiene relación con Tezenis ni con Calzedonia.",
+	ServerError:          "Error interno",
+	SourceCode:           "Código fuente",
+	TooManyTitle:         "Demasiadas páginas seguidas",
+	TooManyMessage:       "Se han pedido muchas páginas seguidas desde tu conexión. Vuelve a intentarlo dentro de %d s.",
+	PausedTitle:          "Tezenis pide un respiro",
+	PausedMessage:        "Tezenis ha pedido que vayamos más despacio, así que velato espera antes de volver a pedirle nada. Vuelve a intentarlo dentro de %d min.",
+	UpstreamErrorTitle:   "Tezenis no responde",
+	UpstreamErrorMessage: "No se ha podido cargar la página de Tezenis. Vuelve a intentarlo en un rato.",
+	ReadErrorTitle:       "No se ha podido leer la página",
+	ReadErrorMessage:     "Tezenis ha cambiado algo en su web y velato todavía no lo entiende.",
 	AboutSections: []aboutSection{
 		{
 			Title: "Qué es velato",
@@ -45,6 +50,7 @@ var ui = uiText{
 		{
 			Title: "Características",
 			Items: []string{
+				"Un escaparate: todas las secciones y categorías en la portada, sacadas del propio menú de Tezenis en el momento en que la abres.",
 				"Tu navegador solo se conecta a velato.",
 				"Sin JavaScript, sin cookies, sin rastreadores y sin anuncios.",
 				"Ligero: sin fuentes web ni imágenes propias.",
