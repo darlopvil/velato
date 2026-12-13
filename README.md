@@ -45,6 +45,10 @@ velato keeps **no data cache**. Every response from Tezenis is dropped once the 
 
 The site registers no service worker. Pages built from more than one response take the strictest of their values.
 
+## Limits
+
+To keep each visitor's use reasonable, velato counts, per IP (IPv6 by /64), the requests that really go to Tezenis: 30 pages at once, refilled at 30 a minute, and images apart, 96 at once (four listings of 24), refilled at 48 a minute. Past a limit, velato answers 429 with the time to wait. The IP is only used for this and is never logged.
+
 ## Running it
 
 ```bash

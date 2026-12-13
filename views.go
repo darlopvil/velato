@@ -2,6 +2,7 @@ package main
 
 import (
 	"bytes"
+	"fmt"
 	"html/template"
 	"log"
 	"net/http"
@@ -22,7 +23,14 @@ type uiText struct {
 	NotAffiliated     string
 	ServerError       string
 	SourceCode        string
-	AboutSections     []aboutSection
+	TooManyTitle      string
+	// TooManyMessage takes the seconds to wait.
+	TooManyMessage string
+	AboutSections  []aboutSection
+}
+
+func (t uiText) tooManyMessage(secs int) string {
+	return fmt.Sprintf(t.TooManyMessage, secs)
 }
 
 // aboutSection is one block of the /about page: a heading, a list if it

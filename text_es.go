@@ -13,6 +13,8 @@ var ui = uiText{
 	NotAffiliated:     "velato no tiene relación con Tezenis ni con Calzedonia.",
 	ServerError:       "Error interno",
 	SourceCode:        "Código fuente",
+	TooManyTitle:      "Demasiadas páginas seguidas",
+	TooManyMessage:    "Se han pedido muchas páginas seguidas desde tu conexión. Vuelve a intentarlo dentro de %d s.",
 	AboutSections: []aboutSection{
 		{
 			Title: "Qué es velato",

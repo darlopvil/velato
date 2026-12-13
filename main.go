@@ -91,5 +91,5 @@ func routes() http.Handler {
 
 	mux.Handle("/static/", staticFiles())
 
-	return headers(mux)
+	return headers(withVisitor(mux))
 }
