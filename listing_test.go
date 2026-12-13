@@ -142,13 +142,12 @@ func TestCategoryRefuses(t *testing.T) {
 	var hits atomic.Int32
 	fakeTezenis(t, func(w http.ResponseWriter, r *http.Request) { hits.Add(1) })
 	cases := map[string]int{
-		"/es/mujer/?srule=evil":                 http.StatusBadRequest,
-		"/es/mujer/?start=5":                    http.StatusBadRequest,
-		"/es/mujer/?sz=1000":                    http.StatusBadRequest,
-		"/es/cart/":                             http.StatusNotFound,
-		"/es/Mujer/":                            http.StatusNotFound,
-		"/es/mujer":                             http.StatusNotFound,
-		"/es/product/x-1PL2300_color_667Z.html": http.StatusNotFound,
+		"/es/mujer/?srule=evil": http.StatusBadRequest,
+		"/es/mujer/?start=5":    http.StatusBadRequest,
+		"/es/mujer/?sz=1000":    http.StatusBadRequest,
+		"/es/cart/":             http.StatusNotFound,
+		"/es/Mujer/":            http.StatusNotFound,
+		"/es/mujer":             http.StatusNotFound,
 	}
 	for p, want := range cases {
 		if rec := get(t, p); rec.Code != want {

@@ -37,16 +37,29 @@ type uiText struct {
 	BadRequestMessage    string
 	CrumbsLabel          string
 	// ProductsCountFormat takes the number of products.
-	ProductsCountFormat string
-	SortTitle           string
-	SortButton          string
-	SortLabels          map[string]string
-	NewLabel            string
-	NoProducts          string
-	PagesLabel          string
-	Previous            string
-	Next                string
-	AboutSections       []aboutSection
+	ProductsCountFormat    string
+	SortTitle              string
+	SortButton             string
+	SortLabels             map[string]string
+	NewLabel               string
+	NoProducts             string
+	PagesLabel             string
+	Previous               string
+	Next                   string
+	ProductNotFoundTitle   string
+	ProductNotFoundMessage string
+	ColorsTitle            string
+	SizesTitle             string
+	SizeUnavailable        string
+	SizeLowStock           string
+	SizeComingSoon         string
+	ComingSoonLabel        string
+	SoldoutLabel           string
+	DescriptionTitle       string
+	CompositionTitle       string
+	BuyOnTezenis           string
+	BuyNote                string
+	AboutSections          []aboutSection
 }
 
 func (t uiText) tooManyMessage(secs int) string {
@@ -79,6 +92,8 @@ type pageData struct {
 	Menu []*menuNode
 	// Category is a category page's listing.
 	Category *categoryPage
+	// Product is a product page.
+	Product *productPage
 }
 
 var templateFuncs = template.FuncMap{
@@ -95,6 +110,7 @@ func loadTemplate(page string) *template.Template {
 var templates = map[string]*template.Template{
 	"home":     loadTemplate("home"),
 	"category": loadTemplate("category"),
+	"product":  loadTemplate("product"),
 	"about":    loadTemplate("about"),
 	"error":    loadTemplate("error"),
 }

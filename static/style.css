@@ -275,3 +275,73 @@ footer a { color: var(--muted); }
   .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .sort { margin-left: 0; }
 }
+
+/* ---------- product page ---------- */
+
+.product { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 32px; align-items: start; }
+
+.gallery { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+
+.gallery img { width: 100%; height: auto; display: block; border-radius: var(--radius); background: var(--panel); }
+
+.gallery img:first-child { grid-column: 1 / -1; }
+
+.details h1 { margin: 4px 0 8px; font: italic 32px/1.2 var(--serif); font-weight: normal; }
+
+.details h2 { margin: 24px 0 10px; color: var(--muted); font-size: 13px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; }
+
+.category-label { margin: 0; color: var(--muted); font-size: 14px; }
+
+.flags { display: flex; gap: 6px; margin: 0 0 8px; }
+
+.flags .badge { position: static; }
+
+.details .price { margin: 0; font-size: 26px; }
+
+.list-price { color: var(--muted); font-size: 18px; font-weight: normal; }
+
+.details .promo { margin: 6px 0 0; font-size: 15px; }
+
+.availability { margin: 6px 0 0; color: var(--muted); }
+
+.colors-list, .sizes, .composition { margin: 0; padding: 0; list-style: none; }
+
+.colors-list { display: flex; flex-wrap: wrap; gap: 8px; }
+
+.color {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px 4px 4px;
+  border: 1px solid var(--raised);
+  border-radius: 999px;
+  color: var(--text);
+  font-size: 13px;
+  text-decoration: none;
+}
+
+.color img { border-radius: 50%; }
+
+.color.current { border-color: var(--accent); color: var(--accent); }
+
+a.color:hover, a.color:focus-visible { border-color: var(--muted); }
+
+.sizes { display: flex; flex-wrap: wrap; gap: 8px; }
+
+.size { display: flex; flex-direction: column; align-items: center; min-width: 52px; padding: 8px 10px; border-radius: var(--radius); background: var(--panel); }
+
+.size small { color: var(--muted); font-size: 11px; }
+
+.size.unavailable span { color: var(--muted); text-decoration: line-through; }
+
+.buy { margin: 28px 0 4px; }
+
+.buy-note { margin: 0; color: var(--muted); font-size: 13px; }
+
+.description { white-space: pre-line; }
+
+.composition li { margin-bottom: 4px; }
+
+@media (max-width: 700px) {
+  .product { grid-template-columns: minmax(0, 1fr); }
+}

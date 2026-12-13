@@ -303,7 +303,7 @@ func (u *upstream) do(ctx context.Context, raw string, k kind) (*upstreamRespons
 	}
 	defer resp.Body.Close()
 
-	if pb, ok := pushback(resp); ok {
+	if pb, ok := pushback(k, resp); ok {
 		u.pause(resp.Header.Get("Retry-After"))
 		log.Printf("upstream %s paused: %v, cf-ray %s", k, pb, resp.Header.Get("Cf-Ray"))
 		return nil, pb
@@ -328,13 +328,29 @@ func (u *upstream) do(ctx context.Context, raw string, k kind) (*upstreamRespons
 
 // pushback says whether a response means "back off": a 403, a 429, any
 // 5xx, or a Cloudflare challenge whatever its status.
-func pushback(resp *http.Response) (pushbackError, bool) {
+//
+// One 500 is not: Product-Variation answers a product that does not exist
+// with a 500 and Commerce Cloud's own HTML error page (measured Dec 2026,
+// with an x-dw-request-base-id header, which an error from Cloudflare or
+// the network would not carry). Pausing on it would let any mistyped
+// address stop velato for everyone; the caller turns it into a 404.
+func pushback(k kind, resp *http.Response) (pushbackError, bool) {
 	challenge := resp.Header.Get("Cf-Mitigated") == "challenge"
 	s := resp.StatusCode
+	if unknownProduct(k, resp.StatusCode, resp.Header) && !challenge {
+		return pushbackError{}, false
+	}
 	if challenge || s == http.StatusForbidden || s == http.StatusTooManyRequests || s >= 500 {
 		return pushbackError{status: s, challenge: challenge}, true
 	}
 	return pushbackError{}, false
+}
+
+// unknownProduct recognises Commerce Cloud's answer to a product that does
+// not exist (see pushback).
+func unknownProduct(k kind, status int, h http.Header) bool {
+	return k == kindJSON && status == http.StatusInternalServerError &&
+		strings.HasPrefix(h.Get("Content-Type"), "text/html") && h.Get("X-Dw-Request-Base-Id") != ""
 }
 
 // pause stops every request for as long as Retry-After says, or for the

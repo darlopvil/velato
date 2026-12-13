@@ -35,23 +35,9 @@ func home(w http.ResponseWriter, r *http.Request) {
 // is velato's 404.
 func fetchPage(w http.ResponseWriter, r *http.Request, path string) (*upstreamResponse, bool) {
 	res, err := tezenis.fetch(r.Context(), path)
-	var paused pausedError
-	var pb pushbackError
 	switch {
-	case errors.As(err, &paused):
-		mins := int(math.Ceil(time.Until(paused.until).Minutes()))
-		w.Header().Set("Retry-After", strconv.Itoa(mins*60))
-		renderError(w, http.StatusServiceUnavailable, ui.PausedTitle, ui.pausedMessage(mins))
-		return nil, false
-	case errors.As(err, &pb):
-		w.Header().Set("Retry-After", strconv.Itoa(int(firstBackoff.Seconds())))
-		renderError(w, http.StatusServiceUnavailable, ui.PausedTitle, ui.pausedMessage(int(firstBackoff.Minutes())))
-		return nil, false
-	case errors.Is(err, errNotAllowed):
-		renderError(w, http.StatusNotFound, ui.NotFoundTitle, ui.NotFoundMessage)
-		return nil, false
 	case err != nil:
-		renderError(w, http.StatusBadGateway, ui.UpstreamErrorTitle, ui.UpstreamErrorMessage)
+		fetchPageError(w, err)
 		return nil, false
 	case res.Status == http.StatusNotFound:
 		renderError(w, http.StatusNotFound, ui.NotFoundTitle, ui.NotFoundMessage)
@@ -62,6 +48,26 @@ func fetchPage(w http.ResponseWriter, r *http.Request, path string) (*upstreamRe
 		return nil, false
 	}
 	return res, true
+}
+
+// fetchPageError answers with the error page for a failed request to
+// Tezenis: paused guard, refused path, or Tezenis unreachable.
+func fetchPageError(w http.ResponseWriter, err error) {
+	var paused pausedError
+	var pb pushbackError
+	switch {
+	case errors.As(err, &paused):
+		mins := int(math.Ceil(time.Until(paused.until).Minutes()))
+		w.Header().Set("Retry-After", strconv.Itoa(mins*60))
+		renderError(w, http.StatusServiceUnavailable, ui.PausedTitle, ui.pausedMessage(mins))
+	case errors.As(err, &pb):
+		w.Header().Set("Retry-After", strconv.Itoa(int(firstBackoff.Seconds())))
+		renderError(w, http.StatusServiceUnavailable, ui.PausedTitle, ui.pausedMessage(int(firstBackoff.Minutes())))
+	case errors.Is(err, errNotAllowed):
+		renderError(w, http.StatusNotFound, ui.NotFoundTitle, ui.NotFoundMessage)
+	default:
+		renderError(w, http.StatusBadGateway, ui.UpstreamErrorTitle, ui.UpstreamErrorMessage)
+	}
 }
 
 // renderError shows the error page. Nothing about an error may be kept.

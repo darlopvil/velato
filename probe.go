@@ -67,9 +67,12 @@ func probe(raw string, stdout, stderr io.Writer) int {
 	if m := titlePattern.FindSubmatch(body); m != nil {
 		fmt.Fprintf(stdout, "title: %s\n", m[1])
 	}
-	if pb, ok := pushback(resp); ok {
+	if pb, ok := pushback(k, resp); ok {
 		fmt.Fprintf(stdout, "the guard would pause on this: %v\n", pb)
 		return 1
+	}
+	if unknownProduct(k, resp.StatusCode, resp.Header) {
+		fmt.Fprintln(stdout, "Commerce Cloud's answer to a product that does not exist: velato shows a 404")
 	}
 	if resp.StatusCode >= 400 {
 		return 1

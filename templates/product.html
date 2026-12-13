@@ -1,0 +1,66 @@
+{{define "content"}}
+{{with .Product}}
+<article class="product">
+  <div class="gallery">
+    {{range $i, $img := .Images}}
+    <img src="{{$img.Src}}" srcset="{{$img.Srcset}}" sizes="(max-width: 700px) 90vw, 420px" alt="{{$.Product.Name}}"{{if $i}} loading="lazy"{{end}}>
+    {{end}}
+  </div>
+  <div class="details">
+    {{if .Category}}<p class="category-label">{{.Category}}</p>{{end}}
+    <h1>{{.Name}}</h1>
+    {{if or .New .ComingSoon .Soldout}}
+    <p class="flags">
+      {{if .New}}<span class="badge">{{ui.NewLabel}}</span>{{end}}
+      {{if .ComingSoon}}<span class="badge">{{ui.ComingSoonLabel}}</span>{{end}}
+      {{if .Soldout}}<span class="badge">{{ui.SoldoutLabel}}</span>{{end}}
+    </p>
+    {{end}}
+    {{if .Price}}<p class="price">{{if .ListPrice}}<s class="list-price">{{.ListPrice}}</s> {{end}}{{.Price}}</p>{{end}}
+    {{if .Promo}}<p class="promo">{{.Promo}}</p>{{end}}
+    {{if .Availability}}<p class="availability">{{.Availability}}</p>{{end}}
+
+    {{if .Colors}}
+    <h2>{{ui.ColorsTitle}}</h2>
+    <ul class="colors-list">
+      {{range .Colors}}
+      <li>
+        {{if .Selected}}<span class="color current" aria-current="true">{{else}}<a class="color" href="{{.Path}}">{{end}}
+          {{if .Swatch}}<img src="{{.Swatch}}" alt="" width="24" height="24">{{end}}
+          <span>{{.Label}}</span>
+        {{if .Selected}}</span>{{else}}</a>{{end}}
+      </li>
+      {{end}}
+    </ul>
+    {{end}}
+
+    {{if .Sizes}}
+    <h2>{{ui.SizesTitle}}</h2>
+    <ul class="sizes">
+      {{range .Sizes}}
+      <li class="size{{if not .Available}} unavailable{{end}}">
+        <span>{{.Label}}</span>
+        {{if not .Available}}<small>{{ui.SizeUnavailable}}</small>{{else if .LowStock}}<small>{{ui.SizeLowStock}}</small>{{else if .ComingSoon}}<small>{{ui.SizeComingSoon}}</small>{{end}}
+      </li>
+      {{end}}
+    </ul>
+    {{end}}
+
+    <p class="buy"><a class="button" href="{{.BuyURL}}" rel="noreferrer">{{ui.BuyOnTezenis}}</a></p>
+    <p class="buy-note">{{ui.BuyNote}}</p>
+
+    {{if .Description}}
+    <h2>{{ui.DescriptionTitle}}</h2>
+    <p class="description">{{.Description}}</p>
+    {{end}}
+
+    {{if .Composition}}
+    <h2>{{ui.CompositionTitle}}</h2>
+    <ul class="composition">
+      {{range .Composition}}<li><strong>{{.Type}}:</strong> {{.Materials}}</li>{{end}}
+    </ul>
+    {{end}}
+  </div>
+</article>
+{{end}}
+{{end}}

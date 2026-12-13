@@ -17,10 +17,24 @@ import (
 // catalogue's photos (measured Dec 2026: every product and swatch image).
 const catalogImagePrefix = imagePrefix + "on/demandware.static/-/Sites-TEZ_EC_COM/"
 
-// imageWidths are the widths the site itself asks for: 150 on the product
-// page, 400 to 1200 in the listings' srcset (measured Dec 2026). A width is
-// mandatory, so nobody can make velato fetch full-size originals.
-var imageWidths = map[string]bool{"150": true, "400": true, "600": true, "800": true, "1200": true}
+// imageWidths are the widths the site itself asks for (measured Dec 2026):
+// 35 for colour swatches (always 35x35), 150 and 600 to 1200 on product
+// pages, 400 to 1200 in the listings' srcset. A width is mandatory, so
+// nobody can make velato fetch full-size originals.
+var imageWidths = map[string]bool{"35": true, "150": true, "400": true, "600": true, "800": true, "1200": true}
+
+// swatchWidth is the colour swatches' width; they are square, and the site
+// asks for them with sh as well.
+const swatchWidth = "35"
+
+// imageQuery is the query velato sends to the image service, in the order
+// the site's own URLs use, so Cloudflare answers from its cache.
+func imageQuery(width string) string {
+	if width == swatchWidth {
+		return "sw=35&sh=35&sfrm=jpeg"
+	}
+	return "sw=" + width + "&sfrm=jpeg"
+}
 
 var imageExts = map[string]bool{".jpg": true, ".jpeg": true, ".png": true, ".webp": true}
 
@@ -31,8 +45,8 @@ func image(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	q := r.URL.Query()
-	sw, sfrm := q.Get("sw"), q.Get("sfrm")
-	if !imageWidths[sw] || (sfrm != "" && sfrm != "jpeg") {
+	sw, sh, sfrm := q.Get("sw"), q.Get("sh"), q.Get("sfrm")
+	if !imageWidths[sw] || (sfrm != "" && sfrm != "jpeg") || (sh != "" && (sw != swatchWidth || sh != swatchWidth)) {
 		http.Error(w, "bad image parameters", http.StatusBadRequest)
 		return
 	}
@@ -42,13 +56,7 @@ func image(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	// The same order as the site's own URLs, so Cloudflare answers from
-	// its cache.
-	upstreamPath := r.URL.EscapedPath() + "?sw=" + sw
-	if sfrm != "" {
-		upstreamPath += "&sfrm=" + sfrm
-	}
-	res, err := tezenis.fetch(r.Context(), upstreamPath)
+	res, err := tezenis.fetch(r.Context(), r.URL.EscapedPath()+"?"+imageQuery(sw))
 	var paused pausedError
 	var pb pushbackError
 	switch {
@@ -92,5 +100,5 @@ func localImage(raw, width string) string {
 	if !strings.HasPrefix(p, catalogImagePrefix) || !imageExts[strings.ToLower(path.Ext(p))] || !imageWidths[width] {
 		return ""
 	}
-	return p + "?sw=" + width + "&sfrm=jpeg"
+	return p + "?" + imageQuery(width)
 }
