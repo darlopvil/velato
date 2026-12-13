@@ -52,7 +52,7 @@ var ui = uiText{
 			Title: "Características",
 			Items: []string{
 				"Un escaparate: todas las secciones y categorías en la portada, con desplegables que funcionan sin JavaScript, sacadas del propio menú de Tezenis en el momento en que la abres.",
-				"Tu navegador solo se conecta a velato.",
+				"Tu navegador solo se conecta a velato, también para las fotos: pasan por velato con la misma ruta que en el servicio de imágenes de Tezenis.",
 				"Sin JavaScript, sin cookies, sin rastreadores y sin anuncios.",
 				"Ligero: sin fuentes web ni imágenes propias.",
 				"Las mismas direcciones que tezenis.com: basta con cambiar el dominio.",

@@ -26,8 +26,8 @@ var paramChecks = map[string]func(string) bool{
 	// pid is a product: style and colour, as in 1PL2300_color_667Z.
 	"pid": regexp.MustCompile(`^[0-9A-Z]{4,16}_color_[0-9A-Z]{1,8}$`).MatchString,
 	// sw and sfrm are the image service's width and format: only the ones
-	// the site itself uses.
-	"sw":   func(v string) bool { return v == "150" || v == "600" },
+	// the site itself uses (see imageWidths).
+	"sw":   func(v string) bool { return imageWidths[v] },
 	"sfrm": func(v string) bool { return v == "jpeg" },
 }
 

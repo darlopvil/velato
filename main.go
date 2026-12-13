@@ -87,6 +87,9 @@ func routes() http.Handler {
 		http.Redirect(w, r, "/static/favicon.svg", http.StatusMovedPermanently)
 	})
 
+	// Product photos, under the same path as Tezenis's image service.
+	mux.HandleFunc("GET "+catalogImagePrefix, image)
+
 	mux.HandleFunc("/robots.txt", robots)
 
 	mux.Handle("/static/", staticFiles())

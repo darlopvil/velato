@@ -7,7 +7,7 @@ A lightweight, private, JavaScript-free frontend for [tezenis.com](https://www.t
 ## Features
 
 - A shop window: every department and category on the home page, with subcategories that open in place without JavaScript, read from Tezenis's own menu at the moment you open it.
-- Your browser only connects to velato.
+- Your browser only connects to velato, photos included: they go through velato under the same path as on Tezenis's image service.
 - No JavaScript, no cookies, no trackers and no ads.
 - Light: no web fonts and no images of its own.
 - The same URLs as tezenis.com, so a redirect rule only needs to change the host.
