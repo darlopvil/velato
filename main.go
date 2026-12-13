@@ -28,8 +28,8 @@ func env(name, fallback string) string {
 }
 
 // writeTimeout is how long the server gives itself to answer a request. The
-// upstream client must give up before it, so a slow Tezenis ends in a clean
-// error page instead of a dropped connection.
+// upstream client gives up long before it (requestTimeout), so a slow
+// Tezenis ends in a clean error page instead of a dropped connection.
 const writeTimeout = 30 * time.Second
 
 func main() {
@@ -41,7 +41,7 @@ func main() {
 	}
 	port := flag.Int("p", defaultPort, "Listen port")
 	host := flag.String("h", env("VELATO_HOST", "0.0.0.0"), "Listen address")
-	probePath := flag.String("probe", "", "Request one path from tezenis.com (for example /es/search/?q=pijama), print a summary and exit")
+	probePath := flag.String("probe", "", "Request one path from tezenis.com (for example /es/search/?q=pijama) with the guard's headers, print a summary and exit")
 	flag.Parse()
 
 	if *probePath != "" {

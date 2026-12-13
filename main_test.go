@@ -66,7 +66,7 @@ func TestHomeHasNoScripts(t *testing.T) {
 
 func TestProbeRejectsBadPaths(t *testing.T) {
 	var out, errOut strings.Builder
-	for _, p := range []string{"es/", "//evil.example/", "https://evil.example/"} {
+	for _, p := range []string{"es/", "//evil.example/", "https://evil.example/", "/es/cart/", "/robots.txt"} {
 		if code := probe(p, &out, &errOut); code != 2 {
 			t.Errorf("probe(%q) = %d, want 2", p, code)
 		}
