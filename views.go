@@ -33,11 +33,29 @@ type uiText struct {
 	ReadErrorTitle       string
 	ReadErrorMessage     string
 	SeeAll               string
-	AboutSections        []aboutSection
+	BadRequestTitle      string
+	BadRequestMessage    string
+	CrumbsLabel          string
+	// ProductsCountFormat takes the number of products.
+	ProductsCountFormat string
+	SortTitle           string
+	SortButton          string
+	SortLabels          map[string]string
+	NewLabel            string
+	NoProducts          string
+	PagesLabel          string
+	Previous            string
+	Next                string
+	AboutSections       []aboutSection
 }
 
 func (t uiText) tooManyMessage(secs int) string {
 	return fmt.Sprintf(t.TooManyMessage, secs)
+}
+
+// ProductsCount is exported so templates can call it.
+func (t uiText) ProductsCount(n int) string {
+	return fmt.Sprintf(t.ProductsCountFormat, n)
 }
 
 func (t uiText) pausedMessage(mins int) string {
@@ -59,6 +77,8 @@ type pageData struct {
 	Message string
 	// Menu is the category tree, on pages that show it.
 	Menu []*menuNode
+	// Category is a category page's listing.
+	Category *categoryPage
 }
 
 var templateFuncs = template.FuncMap{
@@ -68,14 +88,15 @@ var templateFuncs = template.FuncMap{
 // Each page is parsed into its own set together with the base template,
 // because every page defines the same "content" block.
 func loadTemplate(page string) *template.Template {
-	files := []string{"templates/base.html", "templates/" + page + ".html"}
+	files := []string{"templates/base.html", "templates/menu.html", "templates/" + page + ".html"}
 	return template.Must(template.New("base.html").Funcs(templateFuncs).ParseFS(templatesFS, files...))
 }
 
 var templates = map[string]*template.Template{
-	"home":  loadTemplate("home"),
-	"about": loadTemplate("about"),
-	"error": loadTemplate("error"),
+	"home":     loadTemplate("home"),
+	"category": loadTemplate("category"),
+	"about":    loadTemplate("about"),
+	"error":    loadTemplate("error"),
 }
 
 // render executes the template into a buffer before writing anything, so a

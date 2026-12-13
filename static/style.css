@@ -189,3 +189,89 @@ footer {
 }
 
 footer a { color: var(--muted); }
+
+/* ---------- category page ---------- */
+
+.crumbs ol { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 20px; padding: 0; list-style: none; font-size: 14px; color: var(--muted); }
+
+.crumbs li + li::before { content: "›"; margin-right: 6px; }
+
+.crumbs a { color: var(--muted); }
+
+.listing { display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 28px; align-items: start; }
+
+.sidebar { padding: 14px 16px; border-radius: var(--radius); background: var(--panel); }
+
+.results-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px 16px; margin-bottom: 20px; }
+
+.results-head h1 { margin: 0; font: italic 32px/1.2 var(--serif); font-weight: normal; }
+
+.count { margin: 0; color: var(--muted); }
+
+.sort { display: flex; align-items: center; gap: 8px; margin-left: auto; font-size: 14px; }
+
+.sort select {
+  padding: 7px 10px;
+  border: 1px solid var(--raised);
+  border-radius: var(--radius);
+  background: var(--bg);
+  color: var(--text);
+  font: inherit;
+}
+
+.sort button { padding: 7px 12px; }
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+  gap: 20px 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tile a { color: var(--text); text-decoration: none; }
+
+.photo { position: relative; overflow: hidden; border-radius: var(--radius); background: var(--panel); }
+
+/* The photo keeps its own proportions: nothing is cropped. */
+.photo img { width: 100%; height: auto; display: block; }
+
+.badge {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  padding: 2px 8px;
+  border-radius: var(--radius);
+  background: var(--bg);
+  color: var(--accent);
+  font-size: 12px;
+}
+
+.tile p { margin: 6px 0 0; }
+
+.tile .name { font-size: 14px; }
+
+.tile a:hover .name,
+.tile a:focus-visible .name { text-decoration: underline; }
+
+.price { color: var(--accent); font-size: 18px; font-weight: 600; }
+
+.promo { color: var(--text); font-size: 13px; }
+
+.colors { color: var(--muted); font-size: 13px; }
+
+.pages { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin: 32px 0 8px; }
+
+.pages a,
+.pages span { min-width: 36px; padding: 6px 10px; border-radius: var(--radius); text-align: center; text-decoration: none; }
+
+.pages a { background: var(--panel); color: var(--text); }
+
+.pages span[aria-current] { background: var(--accent); color: var(--bg); font-weight: 600; }
+
+@media (max-width: 700px) {
+  .listing { grid-template-columns: minmax(0, 1fr); }
+  .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .sort { margin-left: 0; }
+}

@@ -424,3 +424,17 @@ func firstGroup(re *regexp.Regexp, s string) string {
 	}
 	return ""
 }
+
+// findPath returns the node for path and its ancestors from the department
+// down, or nil if the menu does not have it.
+func findPath(roots []*menuNode, path string) []*menuNode {
+	for _, n := range roots {
+		if n.Path == path {
+			return []*menuNode{n}
+		}
+		if trail := findPath(n.Children, path); trail != nil {
+			return append([]*menuNode{n}, trail...)
+		}
+	}
+	return nil
+}

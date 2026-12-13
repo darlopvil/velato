@@ -1,0 +1,38 @@
+{{/* A category's subcategories: those without a group, then each group
+     ("Tipo", "Material"...) as its own disclosure, open when Tezenis shows
+     it open. */}}
+{{define "sections"}}
+{{range .Sections}}
+{{if .Title}}
+<li class="group">
+  <details{{if .Open}} open{{end}}>
+    <summary>{{.Title}}</summary>
+    <ul>{{template "items" .Items}}</ul>
+  </details>
+</li>
+{{else}}
+{{template "items" .Items}}
+{{end}}
+{{end}}
+{{end}}
+
+{{/* A category with subcategories opens in place, like Tezenis's menu,
+     with a native disclosure: no JavaScript. Its first entry is the
+     category itself. */}}
+{{define "items"}}
+{{range .}}
+<li>
+  {{if .Children}}
+  <details>
+    <summary>{{.Label}}</summary>
+    <ul>
+      <li><a href="{{.Path}}">{{ui.SeeAll}}</a></li>
+      {{template "sections" .}}
+    </ul>
+  </details>
+  {{else}}
+  <a href="{{.Path}}">{{.Label}}</a>
+  {{end}}
+</li>
+{{end}}
+{{end}}

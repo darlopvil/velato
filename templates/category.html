@@ -1,0 +1,59 @@
+{{define "content"}}
+{{with .Category}}
+{{if .Crumbs}}
+<nav class="crumbs" aria-label="{{ui.CrumbsLabel}}">
+  <ol>
+    {{range $i, $c := .Crumbs}}<li>{{if eq $c.Path $.Category.Path}}<span aria-current="page">{{$c.Label}}</span>{{else}}<a href="{{$c.Path}}">{{$c.Label}}</a>{{end}}</li>{{end}}
+  </ol>
+</nav>
+{{end}}
+<div class="listing">
+  {{if .Sidebar}}
+  <aside class="sidebar">
+    <a class="category-name" href="{{.Sidebar.Path}}">{{.Sidebar.Label}}</a>
+    {{if .Sidebar.Children}}<ul class="subcategories">{{template "sections" .Sidebar}}</ul>{{end}}
+  </aside>
+  {{end}}
+  <section class="results">
+    <header class="results-head">
+      <h1>{{$.Title}}</h1>
+      <p class="count">{{ui.ProductsCount .Listing.Count}}</p>
+      <form class="sort" action="{{.Path}}" method="get">
+        <label for="srule">{{ui.SortTitle}}</label>
+        <select id="srule" name="srule">
+          {{range .Sorts}}<option value="{{.ID}}"{{if .Selected}} selected{{end}}>{{.Label}}</option>{{end}}
+        </select>
+        <button type="submit">{{ui.SortButton}}</button>
+      </form>
+    </header>
+    {{if .Listing.Tiles}}
+    <ul class="grid">
+      {{range .Listing.Tiles}}
+      <li class="tile">
+        <a href="{{.Path}}">
+          <div class="photo">
+            {{if .Image}}<img src="{{.Image}}" srcset="{{.Srcset}}" sizes="(max-width: 700px) 50vw, 260px" alt="{{.Name}}" loading="lazy">{{end}}
+            {{if .New}}<span class="badge">{{ui.NewLabel}}</span>{{end}}
+          </div>
+          <p class="name">{{.Name}}</p>
+        </a>
+        {{if .Price}}<p class="price">{{.Price}}</p>{{end}}
+        {{if .Promo}}<p class="promo">{{.Promo}}</p>{{end}}
+        {{if .Colors}}<p class="colors">{{.Colors}}</p>{{end}}
+      </li>
+      {{end}}
+    </ul>
+    {{else}}
+    <p>{{ui.NoProducts}}</p>
+    {{end}}
+    {{if .Pages}}
+    <nav class="pages" aria-label="{{ui.PagesLabel}}">
+      {{if .Previous}}<a href="{{.Previous}}" rel="prev">{{ui.Previous}}</a>{{end}}
+      {{range .Pages}}{{if .Current}}<span aria-current="page">{{.Number}}</span>{{else}}<a href="{{.URL}}">{{.Number}}</a>{{end}}{{end}}
+      {{if .Next}}<a href="{{.Next}}" rel="next">{{ui.Next}}</a>{{end}}
+    </nav>
+    {{end}}
+  </section>
+</div>
+{{end}}
+{{end}}
