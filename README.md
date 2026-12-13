@@ -33,6 +33,18 @@ velato is licensed under the AGPL-3.0 and provided "as is", without warranty of 
 
 If you represent Tezenis and have a concern about this project, please open an issue and it will be looked at in good faith.
 
+## Caching
+
+velato keeps **no data cache**. Every response from Tezenis is dropped once the page built from it has been sent; the only sharing is between identical requests that are in flight at the same moment. What your browser may keep is exactly what tezenis.com allows a browser to keep, and no longer.
+
+| Resource (measured Dec 2026) | Tezenis sends | velato sends |
+|---|---|---|
+| Home, category and search pages | `no-cache, no-store, must-revalidate` | `no-store` |
+| Product data (`Product-Variation`) | `no-cache, no-store, must-revalidate` | `no-store` |
+| Product images | `public, max-age=2592000` (30 days) | `private`, with the time left (30 days minus the image's `Age`) |
+
+The site registers no service worker. Pages built from more than one response take the strictest of their values.
+
 ## Running it
 
 ```bash

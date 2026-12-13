@@ -11,8 +11,9 @@ import (
 const contentPolicy = "default-src 'none'; script-src 'none'; style-src 'self'; img-src 'self'; " +
 	"form-action 'self'; base-uri 'none'; frame-ancestors 'none'"
 
-// headers adds the headers every response carries. Handlers that know
-// better replace Cache-Control with their own (see #4).
+// headers adds the headers every response carries. velato's own pages may
+// be kept but must be checked first ("no-cache"); anything built from
+// Tezenis data replaces it with browserCacheControl.
 func headers(h http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		c := w.Header()
