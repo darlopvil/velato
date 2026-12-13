@@ -17,26 +17,20 @@ type uiText struct {
 	SearchPlaceholder string
 	SearchButton      string
 	About             string
-	AboutIntro        string
 	NotFoundTitle     string
 	NotFoundMessage   string
 	NotAffiliated     string
 	ServerError       string
+	SourceCode        string
+	AboutSections     []aboutSection
 }
 
-// ui is the text for the only market served so far, /es/.
-var ui = uiText{
-	Lang:              "es",
-	Tagline:           "Tezenis, ligero y sin rastreadores",
-	SearchLabel:       "Buscar en Tezenis",
-	SearchPlaceholder: "pijama, sujetador, calcetines…",
-	SearchButton:      "Buscar",
-	About:             "Acerca de",
-	AboutIntro:        "velato es un frontend ligero y sin rastreadores para tezenis.com. Funciona sin JavaScript y tu navegador solo se conecta a velato.",
-	NotFoundTitle:     "Página no encontrada",
-	NotFoundMessage:   "Esta dirección no existe.",
-	NotAffiliated:     "velato no tiene relación con Tezenis ni con Calzedonia.",
-	ServerError:       "Error interno",
+// aboutSection is one block of the /about page: a heading, a list if it
+// has one, then its paragraphs.
+type aboutSection struct {
+	Title      string
+	Items      []string
+	Paragraphs []string
 }
 
 // pageData is what every template receives. Each new page adds its own

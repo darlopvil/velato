@@ -22,7 +22,7 @@ func TestPages(t *testing.T) {
 	}{
 		{"/", http.StatusOK, `action="/es/search/"`},
 		{"/es/", http.StatusOK, `action="/es/search/"`},
-		{"/about", http.StatusOK, ui.NotAffiliated},
+		{"/about", http.StatusOK, "No es una tienda"},
 		{"/nope", http.StatusNotFound, ui.NotFoundTitle},
 		{"/robots.txt", http.StatusOK, "Disallow: /"},
 		{"/static/style.css", http.StatusOK, "--accent"},

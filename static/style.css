@@ -127,6 +127,10 @@ main {
 
 .text h1 { font: italic 32px/1.2 var(--serif); font-weight: normal; }
 
+.text h2 { margin-top: 32px; font: italic 22px/1.3 var(--serif); font-weight: normal; color: var(--accent); }
+
+.text li { margin-bottom: 6px; }
+
 /* ---------- footer ---------- */
 
 footer {
