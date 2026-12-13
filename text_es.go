@@ -20,6 +20,7 @@ var ui = uiText{
 	UpstreamErrorMessage: "No se ha podido cargar la página de Tezenis. Vuelve a intentarlo en un rato.",
 	ReadErrorTitle:       "No se ha podido leer la página",
 	ReadErrorMessage:     "Tezenis ha cambiado algo en su web y velato todavía no lo entiende.",
+	SeeAll:               "Ver todo",
 	AboutSections: []aboutSection{
 		{
 			Title: "Qué es velato",
@@ -50,7 +51,7 @@ var ui = uiText{
 		{
 			Title: "Características",
 			Items: []string{
-				"Un escaparate: todas las secciones y categorías en la portada, sacadas del propio menú de Tezenis en el momento en que la abres.",
+				"Un escaparate: todas las secciones y categorías en la portada, con desplegables que funcionan sin JavaScript, sacadas del propio menú de Tezenis en el momento en que la abres.",
 				"Tu navegador solo se conecta a velato.",
 				"Sin JavaScript, sin cookies, sin rastreadores y sin anuncios.",
 				"Ligero: sin fuentes web ni imágenes propias.",

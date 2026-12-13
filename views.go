@@ -32,6 +32,7 @@ type uiText struct {
 	UpstreamErrorMessage string
 	ReadErrorTitle       string
 	ReadErrorMessage     string
+	SeeAll               string
 	AboutSections        []aboutSection
 }
 

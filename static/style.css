@@ -142,7 +142,31 @@ main {
 
 .subcategories li { margin-top: 4px; }
 
-.subcategories a { color: var(--text); text-decoration: none; }
+.subcategories a,
+.subcategories summary { color: var(--text); text-decoration: none; }
+
+/* Subcategories that hold more open in place, with a + / – like
+   Tezenis's menu. Native <details>: no JavaScript. */
+.subcategories summary { cursor: pointer; list-style: none; }
+
+.subcategories summary::-webkit-details-marker { display: none; }
+
+.subcategories summary::after { content: " +"; color: var(--muted); }
+
+.subcategories details[open] > summary { color: var(--accent); }
+
+.subcategories details[open] > summary::after { content: " –"; }
+
+.subcategories .group > details > summary { color: var(--muted); font-size: 13px; text-transform: uppercase; letter-spacing: 0.04em; }
+
+.subcategories .group > details[open] > summary { color: var(--muted); }
+
+.subcategories details ul {
+  margin: 4px 0 8px;
+  padding-left: 12px;
+  border-left: 1px solid var(--raised);
+  list-style: none;
+}
 
 .department a:hover,
 .department a:focus-visible { text-decoration: underline; }

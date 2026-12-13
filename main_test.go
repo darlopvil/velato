@@ -84,12 +84,14 @@ func TestHome(t *testing.T) {
 	if rec.Code != http.StatusOK || rec.Header().Get("Cache-Control") != "no-store" {
 		t.Errorf("status %d, Cache-Control %q", rec.Code, rec.Header().Get("Cache-Control"))
 	}
-	for _, want := range []string{">Mujer</a>", ">Hombre</a>", "Ropa interior y Lencería", `href="/es/mini_me/"`} {
+	for _, want := range []string{">Mujer</a>", ">Hombre</a>", "Ropa interior y Lencería", `href="/es/mini_me/"`,
+		"<summary>Sujetadores</summary>", `href="/es/mujer/ropa_interior/sujetadores/promocion_de_sujetadores/"`,
+		"<details open>\n    <summary>Tipo</summary>", `href="/es/mujer/ropa_interior/braguitas/brasilenas/"`, "Brasileñas"} {
 		if !strings.Contains(body, want) {
 			t.Errorf("home lacks %q", want)
 		}
 	}
-	for _, unwanted := range []string{"<script", "tezenis_app", "/es/account/", "Bañadores", "/es/product/"} {
+	for _, unwanted := range []string{"<script", "tezenis_app", "/es/account/", "/es/giftcard/", "/es/cart/", "controlador", "Bañadores", "/es/product/"} {
 		if strings.Contains(body, unwanted) {
 			t.Errorf("home contains %q", unwanted)
 		}

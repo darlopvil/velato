@@ -4,6 +4,7 @@ import (
 	"errors"
 	"html"
 	"regexp"
+	"sort"
 	"strings"
 	"unicode"
 	"unicode/utf8"
@@ -21,11 +22,49 @@ import (
 // nesting of Tezenis's markup.
 
 // menuNode is one category: its path on Tezenis (and on velato, which
-// mirrors it), its name, and its subcategories in menu order.
+// mirrors it), its name, and its subcategories in menu order. Group is the
+// heading it sits under in its parent's list, if any ("Tipo", "Material"),
+// and GroupOpen whether Tezenis shows that group already open.
 type menuNode struct {
-	Path     string
-	Label    string
-	Children []*menuNode
+	Path      string
+	Label     string
+	Children  []*menuNode
+	Group     string
+	GroupOpen bool
+	// seq is where its grouped link sits in the menu, to keep groups in
+	// menu order.
+	seq int
+}
+
+// menuSection is a run of subcategories: those without a group first, then
+// each group in menu order.
+type menuSection struct {
+	Title string
+	Open  bool
+	Items []*menuNode
+}
+
+// Sections splits a category's subcategories into their groups.
+func (n *menuNode) Sections() []menuSection {
+	var sections []menuSection
+	index := map[string]int{}
+	for _, c := range n.Children {
+		i, ok := index[c.Group]
+		if !ok {
+			i = len(sections)
+			index[c.Group] = i
+			sections = append(sections, menuSection{Title: c.Group, Open: c.GroupOpen})
+		}
+		sections[i].Items = append(sections[i].Items, c)
+	}
+	// Ungrouped first, as Tezenis lists "Ver todo" and offers before
+	// its groups.
+	if i, ok := index[""]; ok && i != 0 {
+		ungrouped := sections[i]
+		sections = append(sections[:i], sections[i+1:]...)
+		sections = append([]menuSection{ungrouped}, sections...)
+	}
+	return sections
 }
 
 const (
@@ -33,10 +72,28 @@ const (
 	menuEnd      = "breadcrumb"
 )
 
-// menuClasses are the classes of the menu's own links, from department
-// tabs down to the fourth level. Other links in the region (services,
-// account) carry none of them.
-var menuClasses = []string{"top-category", "tab-name", "dropdown-link", "third-level-category", "fourth-level-category"}
+// The menu's own links, measured over the whole menu in Dec 2026:
+// tab-name (second level), dropdown-link (third), and third- to
+// fifth-level-category further down. Any *-level-category counts, so a new
+// level is not lost. Other links in the menu (services such as the gift
+// card or the app, the account, the cart) carry none of these classes.
+func isMenuLink(class string) bool {
+	for _, f := range strings.Fields(class) {
+		if f == "tab-name" || f == "dropdown-link" || (strings.HasSuffix(f, "-level-category") && f != "top-category") {
+			return true
+		}
+	}
+	return false
+}
+
+func hasClass(class, name string) bool {
+	for _, f := range strings.Fields(class) {
+		if f == name {
+			return true
+		}
+	}
+	return false
+}
 
 var (
 	anchorPattern = regexp.MustCompile(`(?s)<a\s([^>]*)>(.*?)</a>`)
@@ -44,8 +101,13 @@ var (
 	titleAttr     = regexp.MustCompile(`\btitle="([^"]*)"`)
 	classAttr     = regexp.MustCompile(`\bclass="([^"]*)"`)
 	topLevelID    = regexp.MustCompile(`\bdata-menu-top-level-category-id="([^"]+)"`)
-	sectionHref   = regexp.MustCompile(`href="(?:https://www\.tezenis\.com)?/es/([a-z0-9_]+)/`)
-	categoryPath  = regexp.MustCompile(`^/es/[a-z0-9_]+(?:/[a-z0-9_]+)*/$`)
+	sectionHref   = regexp.MustCompile(`href="(?:https://www\.tezenis\.com)?/es/([a-z0-9_-]+)/`)
+	// A group heading inside a category's list: "Tipo", "Colección"...
+	// The privacy text that also sits in the menu uses accordions too,
+	// but never this class.
+	groupTitle = regexp.MustCompile(`accordion-title__text"\s*>([^<]*)<`)
+	// Slugs may carry hyphens ("push-up"), measured Dec 2026.
+	categoryPath = regexp.MustCompile(`^/es/[a-z0-9_-]+(?:/[a-z0-9_-]+)*/$`)
 )
 
 var errNoMenu = errors.New("category menu not found in the page")
@@ -65,18 +127,28 @@ func parseMenu(page []byte) ([]*menuNode, error) {
 		nodes     = map[string]*menuNode{}
 		order     []string
 	)
-	for _, m := range anchorPattern.FindAllStringSubmatch(region, -1) {
-		attrs, inner := m[1], m[2]
+	groups := findGroups(region)
+	// Grouped links that point to another branch of the site (a size or
+	// bra guide inside "Sujetadores > Servicios") stay where Tezenis puts
+	// them, as plain links in that list, rather than becoming sections of
+	// their own.
+	type alias struct {
+		list string
+		node *menuNode
+	}
+	var aliases []alias
+	for _, m := range anchorPattern.FindAllStringSubmatchIndex(region, -1) {
+		attrs, inner := region[m[2]:m[3]], region[m[4]:m[5]]
 		class := firstGroup(classAttr, attrs)
-		kind := menuClass(class)
-		if kind == "" {
+		top := hasClass(class, "top-category")
+		if !top && !isMenuLink(class) {
 			continue
 		}
 		label := strings.TrimSpace(html.UnescapeString(firstGroup(titleAttr, attrs)))
 		if label == "" {
 			label = plainText(inner)
 		}
-		if kind == "top-category" {
+		if top {
 			if id := firstGroup(topLevelID, attrs); id != "" && label != "" && depLabels[id] == "" {
 				depLabels[id] = label
 				depOrder = append(depOrder, id)
@@ -87,10 +159,21 @@ func parseMenu(page []byte) ([]*menuNode, error) {
 		if !categoryPath.MatchString(path) {
 			continue
 		}
+		if _, ok := classify(path); !ok {
+			continue
+		}
 		// "Ver todo" links repeat their parent's path: the path counts,
 		// the text is not a name.
-		if strings.Contains(class, "view-all-link") || kind == "third-level-category" {
+		if hasClass(class, "view-all-link") || hasClass(class, "third-level-category") {
 			label = ""
+		}
+		g, grouped := groups.at(m[0])
+		if list := groups.listAt(m[0]); grouped && list != "" && !strings.HasPrefix(path, list) {
+			if label == "" {
+				label = labelFromSlug(path)
+			}
+			aliases = append(aliases, alias{list, &menuNode{Path: path, Label: label, Group: g.title, GroupOpen: g.open, seq: m[0]}})
+			continue
 		}
 		n, seen := nodes[path]
 		if !seen {
@@ -100,6 +183,9 @@ func parseMenu(page []byte) ([]*menuNode, error) {
 		}
 		if n.Label == "" {
 			n.Label = label
+		}
+		if grouped && n.Group == "" {
+			n.Group, n.GroupOpen, n.seq = g.title, g.open, m[0]
 		}
 	}
 
@@ -151,10 +237,114 @@ func parseMenu(page []byte) ([]*menuNode, error) {
 		parent.Children = append(parent.Children, n)
 	}
 
+	for _, a := range aliases {
+		if parent, ok := nodes[a.list]; ok {
+			parent.Children = append(parent.Children, a.node)
+		}
+	}
+	for _, n := range nodes {
+		sortGrouped(n.Children)
+	}
+
 	if len(roots) == 0 {
 		return nil, errNoMenu
 	}
 	return roots, nil
+}
+
+// sortGrouped keeps the ungrouped subcategories in their order and puts
+// the grouped ones in menu order, so groups and their items read as on
+// Tezenis.
+func sortGrouped(children []*menuNode) {
+	sort.SliceStable(children, func(i, j int) bool {
+		gi, gj := children[i].Group != "", children[j].Group != ""
+		if gi != gj {
+			return !gi
+		}
+		return gi && children[i].seq < children[j].seq
+	})
+}
+
+// menuGroup is a group heading and where it is in the menu region.
+type menuGroup struct {
+	pos   int
+	title string
+	open  bool
+}
+
+type menuGroups struct {
+	groups []menuGroup
+	// lists are where each category's own list starts: a group never
+	// reaches past the list it is in. listPaths is the category each list
+	// belongs to, from its "Ver todo" link.
+	lists     []int
+	listPaths []string
+}
+
+var listCategory = regexp.MustCompile(`href="(?:https://www\.tezenis\.com)?(/es/[a-z0-9_/-]+/)"[^>]*class="third-level-category`)
+
+func findGroups(region string) menuGroups {
+	var g menuGroups
+	for _, m := range groupTitle.FindAllStringSubmatchIndex(region, -1) {
+		item := strings.LastIndex(region[:m[0]], `class="accordion-item`)
+		open := item >= 0 && strings.HasPrefix(region[item+len(`class="accordion-item`):], " active")
+		title := strings.TrimSpace(html.UnescapeString(region[m[2]:m[3]]))
+		if title != "" {
+			g.groups = append(g.groups, menuGroup{pos: m[0], title: title, open: open})
+		}
+	}
+	for rest, off := region, 0; ; {
+		i := strings.Index(rest, `class="tab-subsubmenu"`)
+		if i < 0 {
+			break
+		}
+		g.lists = append(g.lists, off+i)
+		next := len(rest)
+		if j := strings.Index(rest[i+1:], `class="tab-subsubmenu"`); j >= 0 {
+			next = i + 1 + j
+		}
+		path := ""
+		if m := listCategory.FindStringSubmatch(rest[i:next]); m != nil {
+			path = m[1]
+		}
+		g.listPaths = append(g.listPaths, path)
+		rest, off = rest[i+1:], off+i+1
+	}
+	return g
+}
+
+// at is the group a link at pos belongs to: the last heading before it,
+// if no new category list started in between.
+func (g menuGroups) at(pos int) (menuGroup, bool) {
+	var found menuGroup
+	ok := false
+	for _, gr := range g.groups {
+		if gr.pos > pos {
+			break
+		}
+		found, ok = gr, true
+	}
+	if !ok {
+		return menuGroup{}, false
+	}
+	for _, l := range g.lists {
+		if l > found.pos && l < pos {
+			return menuGroup{}, false
+		}
+	}
+	return found, true
+}
+
+// listAt is the category of the list a link at pos sits in, if known.
+func (g menuGroups) listAt(pos int) string {
+	path := ""
+	for i, l := range g.lists {
+		if l > pos {
+			break
+		}
+		path = g.listPaths[i]
+	}
+	return path
 }
 
 // menuRegion cuts the menu out of a page: from the <a> of the first
@@ -226,17 +416,6 @@ func labelFromSlug(path string) string {
 	s := strings.ReplaceAll(parts[len(parts)-1], "_", " ")
 	r, size := utf8.DecodeRuneInString(s)
 	return string(unicode.ToUpper(r)) + s[size:]
-}
-
-func menuClass(class string) string {
-	for _, c := range menuClasses {
-		for _, f := range strings.Fields(class) {
-			if f == c {
-				return c
-			}
-		}
-	}
-	return ""
 }
 
 func firstGroup(re *regexp.Regexp, s string) string {
