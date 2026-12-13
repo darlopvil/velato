@@ -1,0 +1,11 @@
+{{define "content"}}
+<section class="welcome">
+  <h1 class="wordmark">velato</h1>
+  <p class="tagline">{{ui.Tagline}}</p>
+  <form class="search big" action="/es/search/" method="get" role="search">
+    <label class="hidden" for="q">{{ui.SearchLabel}}</label>
+    <input id="q" type="search" name="q" placeholder="{{ui.SearchPlaceholder}}" maxlength="200" autofocus>
+    <button type="submit">{{ui.SearchButton}}</button>
+  </form>
+</section>
+{{end}}

@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="{{ui.Lang}}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>{{if .Title}}{{.Title}} · {{end}}velato</title>
+<link rel="icon" href="/static/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<header class="top">
+  <div class="bar">
+    <a class="brand" href="/es/">velato</a>
+    {{if not .Home}}
+    <form class="search" action="/es/search/" method="get" role="search">
+      <label class="hidden" for="q-top">{{ui.SearchLabel}}</label>
+      <input id="q-top" type="search" name="q" placeholder="{{ui.SearchPlaceholder}}" maxlength="200">
+      <button type="submit">{{ui.SearchButton}}</button>
+    </form>
+    {{end}}
+    <a class="about" href="/about">{{ui.About}}</a>
+  </div>
+  <div class="lace" aria-hidden="true"></div>
+</header>
+<main>
+{{block "content" .}}{{end}}
+</main>
+<footer>
+  <p>{{ui.NotAffiliated}} · <a href="https://github.com/darlopvil/velato">AGPL-3.0</a></p>
+</footer>
+</body>
+</html>
