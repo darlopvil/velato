@@ -38,11 +38,11 @@ func search(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	res, ok := fetchPage(w, r, listingURL(searchPath, query, sort, start))
+	res, ok := fetchPage(w, r, listingURL(searchPath, query, nil, sort, start))
 	if !ok {
 		return
 	}
-	page := categoryPage{Path: searchPath, Query: query, Listing: parseListing(res.Body), Sort: sort}
+	page := categoryPage{Path: searchPath, Query: query, Listing: parseListing(res.Body), Sort: sort, SortFields: filterFields(query, nil)}
 	if page.Listing.Count > 0 && len(page.Listing.Tiles) == 0 {
 		health.fail(areaListing, "a search counts products but no card could be read")
 	} else if len(page.Listing.Tiles) > 0 {
@@ -51,7 +51,7 @@ func search(w http.ResponseWriter, r *http.Request) {
 	for _, id := range sortIDs {
 		page.Sorts = append(page.Sorts, sortOption{ID: id, Label: ui.SortLabels[id], Selected: id == sort})
 	}
-	page.Pages, page.Previous, page.Next = paginate(searchPath, query, sort, start, page.Listing.Count)
+	page.Pages, page.Previous, page.Next = paginate(searchPath, query, nil, sort, start, page.Listing.Count)
 
 	w.Header().Set("Cache-Control", browserCacheControl(res.Header, time.Now()))
 	render(w, http.StatusOK, "category", pageData{Title: ui.searchTitle(query), Query: query, Category: &page})

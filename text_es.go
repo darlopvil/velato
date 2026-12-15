@@ -38,6 +38,8 @@ var ui = uiText{
 	},
 	NewLabel:               "Nuevo",
 	NoProducts:             "Esta página no tiene productos.",
+	FiltersTitle:           "Filtrar",
+	ClearFilters:           "Quitar filtros",
 	PagesLabel:             "Páginas",
 	Previous:               "‹ Anterior",
 	Next:                   "Siguiente ›",

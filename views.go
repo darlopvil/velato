@@ -43,6 +43,8 @@ type uiText struct {
 	SortLabels             map[string]string
 	NewLabel               string
 	NoProducts             string
+	FiltersTitle           string
+	ClearFilters           string
 	PagesLabel             string
 	Previous               string
 	Next                   string

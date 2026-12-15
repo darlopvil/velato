@@ -76,8 +76,9 @@ func (k kind) limit() int64 {
 }
 
 // The paths velato may request. Product data comes from one Commerce Cloud
-// controller; images from the image service; everything else is a market
-// page under /es/.
+// controller; images from the image service, and the filters' colour
+// samples from one folder of the content library (swatchPath); everything
+// else is a market page under /es/.
 const (
 	marketPrefix         = "/es/"
 	productVariationPath = "/on/demandware.store/Sites-tezenis-es-Site/es_ES/Product-Variation"
@@ -110,6 +111,8 @@ func classify(raw string) (kind, bool) {
 	case p == productVariationPath:
 		return kindJSON, true
 	case strings.HasPrefix(p, imagePrefix):
+		return kindImage, true
+	case swatchPath.MatchString(p):
 		return kindImage, true
 	case strings.HasPrefix(p, marketPrefix):
 		section, _, _ := strings.Cut(strings.TrimPrefix(p, marketPrefix), "/")

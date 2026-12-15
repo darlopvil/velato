@@ -9,9 +9,9 @@ import (
 
 func TestSearchURLs(t *testing.T) {
 	cases := map[string]string{
-		listingURL(searchPath, "pijama", "", 0):                        "/es/search/?q=pijama",
-		listingURL(searchPath, "pijama rojo", "price-low-to-high", 24): "/es/search/?q=pijama+rojo&srule=price-low-to-high&start=24&sz=24",
-		listingURL(searchPath, "a&b=c", "", 48):                        "/es/search/?q=a%26b%3Dc&start=48&sz=24",
+		listingURL(searchPath, "pijama", nil, "", 0):                        "/es/search/?q=pijama",
+		listingURL(searchPath, "pijama rojo", nil, "price-low-to-high", 24): "/es/search/?q=pijama+rojo&srule=price-low-to-high&start=24&sz=24",
+		listingURL(searchPath, "a&b=c", nil, "", 48):                        "/es/search/?q=a%26b%3Dc&start=48&sz=24",
 	}
 	for got, want := range cases {
 		if got != want {

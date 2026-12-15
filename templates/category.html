@@ -8,10 +8,26 @@
 </nav>
 {{end}}
 <div class="listing">
-  {{if .Sidebar}}
+  {{if or .Sidebar .Filters}}
   <aside class="sidebar">
-    <a class="category-name" href="{{.Sidebar.Path}}">{{.Sidebar.Label}}</a>
-    {{if .Sidebar.Children}}<ul class="subcategories">{{template "sections" .Sidebar}}</ul>{{end}}
+    {{with .Sidebar}}
+    <a class="category-name" href="{{.Path}}">{{.Label}}</a>
+    {{if .Children}}<ul class="subcategories">{{template "sections" .}}</ul>{{end}}
+    {{end}}
+    {{if .Filters}}
+    <section class="filters" aria-labelledby="filters-title">
+      <h2 id="filters-title">{{ui.FiltersTitle}}</h2>
+      {{if .ClearFilters}}<a class="clear-filters" href="{{.ClearFilters}}" rel="nofollow">{{ui.ClearFilters}}</a>{{end}}
+      {{range .Filters}}
+      <details{{if .Checked}} open{{end}}>
+        <summary>{{.Label}}{{if .Checked}} ({{.Checked}}){{end}}</summary>
+        <ul class="pills">
+          {{range .Values}}<li>{{if .URL}}<a class="pill{{if .Checked}} on{{end}}" href="{{.URL}}" rel="nofollow">{{else}}<span class="pill">{{end}}{{if .Swatch}}<img src="{{.Swatch}}" alt="" width="16" height="16">{{end}}{{if .Checked}}✓ {{end}}{{.Label}}{{if .URL}}</a>{{else}}</span>{{end}}</li>{{end}}
+        </ul>
+      </details>
+      {{end}}
+    </section>
+    {{end}}
   </aside>
   {{end}}
   <section class="results">
@@ -19,7 +35,7 @@
       <h1>{{$.Title}}</h1>
       <p class="count">{{ui.ProductsCount .Listing.Count}}</p>
       <form class="sort" action="{{.Path}}" method="get">
-        {{if .Query}}<input type="hidden" name="q" value="{{.Query}}">{{end}}
+        {{range .SortFields}}<input type="hidden" name="{{.Name}}" value="{{.Value}}">{{end}}
         <label for="srule">{{ui.SortTitle}}</label>
         <select id="srule" name="srule">
           {{range .Sorts}}<option value="{{.ID}}"{{if .Selected}} selected{{end}}>{{.Label}}</option>{{end}}

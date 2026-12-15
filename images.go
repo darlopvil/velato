@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"net/http"
 	"path"
+	"regexp"
 	"strings"
 	"time"
 )
@@ -51,13 +52,49 @@ func image(w http.ResponseWriter, r *http.Request) {
 		http.Error(w, "bad image parameters", http.StatusBadRequest)
 		return
 	}
+	proxyImage(w, r, r.URL.EscapedPath()+"?"+imageQuery(sw))
+}
+
+// The colour samples of the listing filters (#13): 48 px PNGs of
+// Tezenis's content library, one per colour, named in English capitals
+// (BLACK, BURGUNDY, ANIMALIER...), behind a version segment that changes
+// when the file does (measured Dec 2026: all 13 answer image/png, 0.4 to
+// 5.8 KB, public, max-age=2592000). Only that folder and only PNG: the
+// same samples also exist as SVG, which can carry code, and nothing else
+// of the library is served.
+const swatchPrefix = "/on/demandware.static/-/Library-Sites-TezenisContentLibrary/default/"
+
+var swatchPath = regexp.MustCompile(`^` + regexp.QuoteMeta(swatchPrefix) + `dw[0-9a-f]{8}/filters/colors/[A-Z][A-Z_]{0,31}\.png$`)
+
+func swatch(w http.ResponseWriter, r *http.Request) {
+	if !swatchPath.MatchString(r.URL.Path) {
+		http.NotFound(w, r)
+		return
+	}
+	// The site asks for them without a query, and so does velato.
+	proxyImage(w, r, r.URL.Path)
+}
+
+// localSwatch turns a colour sample's URL into velato's path (the same
+// one), or "" if it is not one velato serves.
+func localSwatch(raw string) string {
+	p := strings.TrimPrefix(raw, "https://"+upstreamHost)
+	if !swatchPath.MatchString(p) {
+		return ""
+	}
+	return p
+}
+
+// proxyImage fetches one image for a browser and passes it on with the
+// time Tezenis lets browsers keep it, and nothing else of the response.
+func proxyImage(w http.ResponseWriter, r *http.Request, target string) {
 	if _, ok := imageLimit.take(visitor(r.Context())); !ok {
 		w.Header().Set("Retry-After", "60")
 		http.Error(w, "too many images", http.StatusTooManyRequests)
 		return
 	}
 
-	res, err := tezenis.fetch(r.Context(), r.URL.EscapedPath()+"?"+imageQuery(sw))
+	res, err := tezenis.fetch(r.Context(), target)
 	var paused pausedError
 	var pb pushbackError
 	switch {
@@ -77,14 +114,14 @@ func image(w http.ResponseWriter, r *http.Request) {
 		http.NotFound(w, r)
 		return
 	case res.Status != http.StatusOK:
-		health.fail(areaImages, fmt.Sprintf("a photo answered %d", res.Status))
+		health.fail(areaImages, fmt.Sprintf("an image answered %d", res.Status))
 		w.Header().Set("Cache-Control", "no-store")
 		http.Error(w, "image unavailable", http.StatusBadGateway)
 		return
 	}
 	ct := res.Header.Get("Content-Type")
 	if !strings.HasPrefix(ct, "image/") || strings.Contains(ct, "svg") {
-		health.fail(areaImages, "a photo came as "+ct)
+		health.fail(areaImages, "an image came as "+ct)
 		w.Header().Set("Cache-Control", "no-store")
 		http.Error(w, "not an image", http.StatusBadGateway)
 		return

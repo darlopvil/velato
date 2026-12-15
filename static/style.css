@@ -202,6 +202,50 @@ footer a { color: var(--muted); }
 
 .sidebar { padding: 14px 16px; border-radius: var(--radius); background: var(--panel); }
 
+/* The filters (#13): each value is a link that adds or removes it, as on
+   Tezenis. A filter with a value on opens by itself. */
+.filters { margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--raised); }
+
+.subcategories + .filters,
+.category-name + .filters { margin-top: 14px; }
+
+.sidebar > .filters:first-child { margin-top: 0; padding-top: 0; border-top: 0; }
+
+.filters h2 { margin: 0 0 8px; color: var(--muted); font-size: 13px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; }
+
+.clear-filters { display: inline-block; margin-bottom: 8px; color: var(--accent); font-size: 14px; }
+
+.filters details { margin: 6px 0; }
+
+.filters summary { cursor: pointer; list-style: none; color: var(--text); }
+
+.filters summary::-webkit-details-marker { display: none; }
+
+.filters summary::after { content: " +"; color: var(--muted); }
+
+.filters details[open] > summary::after { content: " –"; }
+
+.pills { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0 4px; padding: 0; list-style: none; }
+
+.pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 10px;
+  border: 1px solid var(--raised);
+  border-radius: 999px;
+  color: var(--text);
+  font-size: 13px;
+  text-decoration: none;
+}
+
+.pill img { width: 16px; height: 16px; border-radius: 50%; }
+
+a.pill:hover,
+a.pill:focus-visible { border-color: var(--muted); }
+
+.pill.on { border-color: var(--accent); color: var(--accent); }
+
 /* Without a sidebar (search), the results take the whole width. */
 .listing > .results:first-child { grid-column: 1 / -1; }
 

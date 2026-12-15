@@ -96,6 +96,7 @@ func routes() http.Handler {
 
 	// Product photos, under the same path as Tezenis's image service.
 	mux.HandleFunc("GET "+catalogImagePrefix, image)
+	mux.HandleFunc("GET "+swatchPrefix, swatch)
 
 	// Health checks for monitors (#11).
 	mux.HandleFunc("GET /health", healthCheck)

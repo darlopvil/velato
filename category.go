@@ -29,21 +29,25 @@ type pageLink struct {
 // categoryPage is what the listing template shows, for a category or a
 // search.
 type categoryPage struct {
-	Path     string
-	Query    string // the search, on search pages
-	Crumbs   []*menuNode
-	Sidebar  *menuNode
-	Listing  listing
-	Sorts    []sortOption
-	Sort     string
-	Pages    []pageLink
-	Previous string
-	Next     string
+	Path         string
+	Query        string // the search, on search pages
+	Crumbs       []*menuNode
+	Sidebar      *menuNode
+	Listing      listing
+	Sorts        []sortOption
+	Sort         string
+	SortFields   []hiddenField // the search and filters, kept when sorting
+	Filters      []filterGroup
+	ClearFilters string // the listing without filters, when some are on
+	Pages        []pageLink
+	Previous     string
+	Next         string
 }
 
 // category is the shop window of one category: its products, 24 a page,
-// with its subcategories beside them. One request to the same page on
-// Tezenis, which also carries the menu, so nothing else is asked.
+// with its subcategories and filters beside them. One request to the same
+// page on Tezenis, which also carries the menu and the filters, so nothing
+// else is asked.
 func category(w http.ResponseWriter, r *http.Request) {
 	path := r.URL.Path
 	if !categoryPath.MatchString(path) {
@@ -55,7 +59,8 @@ func category(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	q, ok := cleanQuery(r.URL.Query(), "srule", "start", "sz")
-	if !ok {
+	filters, filtersOK := parseFilters(r.URL.Query())
+	if !ok || !filtersOK {
 		renderError(w, http.StatusBadRequest, ui.BadRequestTitle, ui.BadRequestMessage)
 		return
 	}
@@ -69,11 +74,20 @@ func category(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	res, ok := fetchPage(w, r, listingURL(path, "", sort, start))
+	res, ok := fetchPage(w, r, listingURL(path, "", filters, sort, start))
 	if !ok {
 		return
 	}
-	page := categoryPage{Path: path, Listing: parseListing(res.Body), Sort: sort}
+	page := categoryPage{
+		Path:       path,
+		Listing:    parseListing(res.Body),
+		Sort:       sort,
+		SortFields: filterFields("", filters),
+		Filters:    parseFilterPanel(res.Body, path),
+	}
+	if len(filters) > 0 {
+		page.ClearFilters = listingURL(path, "", nil, sort, 0)
+	}
 	if menu, err := parseMenu(res.Body); err == nil {
 		page.Crumbs = findPath(menu, path)
 		health.ok(areaMenu)
@@ -96,7 +110,7 @@ func category(w http.ResponseWriter, r *http.Request) {
 	for _, id := range sortIDs {
 		page.Sorts = append(page.Sorts, sortOption{ID: id, Label: ui.SortLabels[id], Selected: id == sort})
 	}
-	page.Pages, page.Previous, page.Next = paginate(path, "", sort, start, page.Listing.Count)
+	page.Pages, page.Previous, page.Next = paginate(path, "", filters, sort, start, page.Listing.Count)
 
 	title := labelFromSlug(path)
 	if n := len(page.Crumbs); n > 0 {
@@ -107,13 +121,14 @@ func category(w http.ResponseWriter, r *http.Request) {
 }
 
 // listingURL builds a listing's address in the order Tezenis's own links
-// use: q, srule, start, sz. The first page of a category without a sort
-// order is the bare path, as the menu links it.
-func listingURL(path, query, sort string, start int) string {
+// use: q, the filters, srule, start, sz. The first page of a category
+// without a sort order is the bare path, as the menu links it.
+func listingURL(path, query string, filters []filter, sort string, start int) string {
 	var parts []string
 	if query != "" {
 		parts = append(parts, "q="+url.QueryEscape(query))
 	}
+	parts = append(parts, filterQuery(filters)...)
 	if sort == "" && start == 0 {
 		if len(parts) == 0 {
 			return path
@@ -129,20 +144,20 @@ func listingURL(path, query, sort string, start int) string {
 }
 
 // paginate links every page of a listing, with previous and next.
-func paginate(path, query, sort string, start, count int) (pages []pageLink, previous, next string) {
+func paginate(path, query string, filters []filter, sort string, start, count int) (pages []pageLink, previous, next string) {
 	total := (count + tilesPerPage - 1) / tilesPerPage
 	if total <= 1 {
 		return nil, "", ""
 	}
 	current := start / tilesPerPage
 	for i := 0; i < total; i++ {
-		pages = append(pages, pageLink{Number: i + 1, URL: listingURL(path, query, sort, i*tilesPerPage), Current: i == current})
+		pages = append(pages, pageLink{Number: i + 1, URL: listingURL(path, query, filters, sort, i*tilesPerPage), Current: i == current})
 	}
 	if current > 0 {
-		previous = listingURL(path, query, sort, (current-1)*tilesPerPage)
+		previous = listingURL(path, query, filters, sort, (current-1)*tilesPerPage)
 	}
 	if current < total-1 {
-		next = listingURL(path, query, sort, (current+1)*tilesPerPage)
+		next = listingURL(path, query, filters, sort, (current+1)*tilesPerPage)
 	}
 	return pages, previous, next
 }
