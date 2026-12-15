@@ -202,6 +202,9 @@ footer a { color: var(--muted); }
 
 .sidebar { padding: 14px 16px; border-radius: var(--radius); background: var(--panel); }
 
+/* Without a sidebar (search), the results take the whole width. */
+.listing > .results:first-child { grid-column: 1 / -1; }
+
 .results-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px 16px; margin-bottom: 20px; }
 
 .results-head h1 { margin: 0; font: italic 32px/1.2 var(--serif); font-weight: normal; }

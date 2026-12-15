@@ -3,7 +3,9 @@ package main
 import (
 	"log"
 	"net/http"
+	"net/url"
 	"strconv"
+	"strings"
 	"time"
 )
 
@@ -24,9 +26,11 @@ type pageLink struct {
 	Current bool
 }
 
-// categoryPage is what the category template shows.
+// categoryPage is what the listing template shows, for a category or a
+// search.
 type categoryPage struct {
 	Path     string
+	Query    string // the search, on search pages
 	Crumbs   []*menuNode
 	Sidebar  *menuNode
 	Listing  listing
@@ -65,7 +69,7 @@ func category(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	res, ok := fetchPage(w, r, listingURL(path, sort, start))
+	res, ok := fetchPage(w, r, listingURL(path, "", sort, start))
 	if !ok {
 		return
 	}
@@ -92,7 +96,7 @@ func category(w http.ResponseWriter, r *http.Request) {
 	for _, id := range sortIDs {
 		page.Sorts = append(page.Sorts, sortOption{ID: id, Label: ui.SortLabels[id], Selected: id == sort})
 	}
-	page.Pages, page.Previous, page.Next = paginate(path, sort, start, page.Listing.Count)
+	page.Pages, page.Previous, page.Next = paginate(path, "", sort, start, page.Listing.Count)
 
 	title := labelFromSlug(path)
 	if n := len(page.Crumbs); n > 0 {
@@ -103,35 +107,42 @@ func category(w http.ResponseWriter, r *http.Request) {
 }
 
 // listingURL builds a listing's address in the order Tezenis's own links
-// use: srule, start, sz. The first page without a sort order is the bare
-// path, as the menu links it.
-func listingURL(path, sort string, start int) string {
-	if sort == "" && start == 0 {
-		return path
+// use: q, srule, start, sz. The first page of a category without a sort
+// order is the bare path, as the menu links it.
+func listingURL(path, query, sort string, start int) string {
+	var parts []string
+	if query != "" {
+		parts = append(parts, "q="+url.QueryEscape(query))
 	}
-	s := path + "?"
+	if sort == "" && start == 0 {
+		if len(parts) == 0 {
+			return path
+		}
+		return path + "?" + strings.Join(parts, "&")
+	}
 	if sort != "" {
 		// sort is one of sortRules: plain letters and hyphens.
-		s += "srule=" + sort + "&"
+		parts = append(parts, "srule="+sort)
 	}
-	return s + "start=" + strconv.Itoa(start) + "&sz=" + strconv.Itoa(tilesPerPage)
+	parts = append(parts, "start="+strconv.Itoa(start), "sz="+strconv.Itoa(tilesPerPage))
+	return path + "?" + strings.Join(parts, "&")
 }
 
 // paginate links every page of a listing, with previous and next.
-func paginate(path, sort string, start, count int) (pages []pageLink, previous, next string) {
+func paginate(path, query, sort string, start, count int) (pages []pageLink, previous, next string) {
 	total := (count + tilesPerPage - 1) / tilesPerPage
 	if total <= 1 {
 		return nil, "", ""
 	}
 	current := start / tilesPerPage
 	for i := 0; i < total; i++ {
-		pages = append(pages, pageLink{Number: i + 1, URL: listingURL(path, sort, i*tilesPerPage), Current: i == current})
+		pages = append(pages, pageLink{Number: i + 1, URL: listingURL(path, query, sort, i*tilesPerPage), Current: i == current})
 	}
 	if current > 0 {
-		previous = listingURL(path, sort, (current-1)*tilesPerPage)
+		previous = listingURL(path, query, sort, (current-1)*tilesPerPage)
 	}
 	if current < total-1 {
-		next = listingURL(path, sort, (current+1)*tilesPerPage)
+		next = listingURL(path, query, sort, (current+1)*tilesPerPage)
 	}
 	return pages, previous, next
 }

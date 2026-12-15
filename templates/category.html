@@ -19,6 +19,7 @@
       <h1>{{$.Title}}</h1>
       <p class="count">{{ui.ProductsCount .Listing.Count}}</p>
       <form class="sort" action="{{.Path}}" method="get">
+        {{if .Query}}<input type="hidden" name="q" value="{{.Query}}">{{end}}
         <label for="srule">{{ui.SortTitle}}</label>
         <select id="srule" name="srule">
           {{range .Sorts}}<option value="{{.ID}}"{{if .Selected}} selected{{end}}>{{.Label}}</option>{{end}}
@@ -43,6 +44,8 @@
       </li>
       {{end}}
     </ul>
+    {{else if .Query}}
+    <p>{{ui.NoResults .Query}}</p>
     {{else}}
     <p>{{ui.NoProducts}}</p>
     {{end}}

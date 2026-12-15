@@ -68,6 +68,9 @@ func routes() http.Handler {
 	// The market's home is the shop window. "/" goes to it, as tezenis.com
 	// sends its visitors to their market.
 	mux.HandleFunc("GET /es/{$}", home)
+	// Search, at Tezenis's search path.
+	mux.HandleFunc("GET /es/search/{$}", search)
+	mux.HandleFunc("GET /es/search", searchWithoutSlash)
 	// Product pages, at the path Tezenis's listings link.
 	mux.HandleFunc("GET /es/product/", product)
 	// Every other page under the market is a category listing.

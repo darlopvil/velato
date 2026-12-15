@@ -14,7 +14,7 @@
     <a class="brand" href="/es/">velato</a>
     <form class="search" action="/es/search/" method="get" role="search">
       <label class="hidden" for="q">{{ui.SearchLabel}}</label>
-      <input id="q" type="search" name="q" placeholder="{{ui.SearchPlaceholder}}" maxlength="200">
+      <input id="q" type="search" name="q" value="{{.Query}}" placeholder="{{ui.SearchPlaceholder}}" maxlength="200">
       <button type="submit">{{ui.SearchButton}}</button>
     </form>
     <a class="about" href="/about">{{ui.About}}</a>

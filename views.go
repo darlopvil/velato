@@ -59,6 +59,8 @@ type uiText struct {
 	CompositionTitle       string
 	BuyOnTezenis           string
 	BuyNote                string
+	SearchTitleFormat      string
+	NoResultsFormat        string
 	AboutSections          []aboutSection
 }
 
@@ -69,6 +71,15 @@ func (t uiText) tooManyMessage(secs int) string {
 // ProductsCount is exported so templates can call it.
 func (t uiText) ProductsCount(n int) string {
 	return fmt.Sprintf(t.ProductsCountFormat, n)
+}
+
+func (t uiText) searchTitle(q string) string {
+	return fmt.Sprintf(t.SearchTitleFormat, q)
+}
+
+// NoResults is exported so templates can call it.
+func (t uiText) NoResults(q string) string {
+	return fmt.Sprintf(t.NoResultsFormat, q)
 }
 
 func (t uiText) pausedMessage(mins int) string {
@@ -88,6 +99,8 @@ type aboutSection struct {
 type pageData struct {
 	Title   string
 	Message string
+	// Query is the search, to keep it in the search box.
+	Query string
 	// Menu is the category tree, on pages that show it.
 	Menu []*menuNode
 	// Category is a category page's listing.

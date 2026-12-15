@@ -54,6 +54,8 @@ var ui = uiText{
 	CompositionTitle:       "Composición",
 	BuyOnTezenis:           "Comprar en tezenis.com ↗",
 	BuyNote:                "velato no vende nada: este enlace lleva a la página oficial del producto.",
+	SearchTitleFormat:      "Resultados para «%s»",
+	NoResultsFormat:        "No hay resultados para «%s».",
 	AboutSections: []aboutSection{
 		{
 			Title: "Qué es velato",
@@ -86,6 +88,7 @@ var ui = uiText{
 			Items: []string{
 				"Un escaparate: todas las secciones y categorías en la portada, con desplegables que funcionan sin JavaScript, sacadas del propio menú de Tezenis en el momento en que la abres.",
 				"Páginas de categoría como un escaparate: fotos, precios, ofertas y colores, 24 productos por página como en Tezenis, con orden y con sus subcategorías al lado. Una sola petición a Tezenis por página.",
+				"Buscador con las mismas tarjetas, orden y páginas que una categoría.",
 				"Fichas de producto: fotos, precio, oferta, colores con su muestra, tallas con su disponibilidad, descripción y composición, sacadas de los datos de producto de Tezenis (unos 6 KB, nunca su página entera), y un enlace para comprar en la página oficial.",
 				"Tu navegador solo se conecta a velato, también para las fotos: pasan por velato con la misma ruta que en el servicio de imágenes de Tezenis.",
 				"Sin JavaScript, sin cookies, sin rastreadores y sin anuncios.",

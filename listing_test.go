@@ -89,17 +89,17 @@ func TestFormatPrice(t *testing.T) {
 
 func TestListingURLAndPaginate(t *testing.T) {
 	const p = "/es/mujer/ropa_interior/braguitas/brasilenas/"
-	if got := listingURL(p, "", 0); got != p {
+	if got := listingURL(p, "", "", 0); got != p {
 		t.Errorf("first page: %q", got)
 	}
-	if got := listingURL(p, "top-sellers", 24); got != p+"?srule=top-sellers&start=24&sz=24" {
+	if got := listingURL(p, "", "top-sellers", 24); got != p+"?srule=top-sellers&start=24&sz=24" {
 		t.Errorf("sorted second page: %q", got)
 	}
-	pages, prev, next := paginate(p, "", 24, 125)
+	pages, prev, next := paginate(p, "", "", 24, 125)
 	if len(pages) != 6 || !pages[1].Current || prev != p || next != p+"?start=48&sz=24" {
 		t.Errorf("pages %d, current %v, prev %q, next %q", len(pages), pages[1].Current, prev, next)
 	}
-	if pages, _, _ := paginate(p, "", 0, 24); pages != nil {
+	if pages, _, _ := paginate(p, "", "", 0, 24); pages != nil {
 		t.Error("a single page needs no pagination")
 	}
 }
