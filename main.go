@@ -73,6 +73,7 @@ func routes() http.Handler {
 	mux.HandleFunc("GET /es/search", searchWithoutSlash)
 	// Product pages, at the path Tezenis's listings link.
 	mux.HandleFunc("GET /es/product/", product)
+	mux.HandleFunc("GET "+sizeGuidePath, sizeGuide)
 	// Every other page under the market is a category listing.
 	mux.HandleFunc("GET /es/", category)
 	mux.HandleFunc("GET /{$}", func(w http.ResponseWriter, r *http.Request) {

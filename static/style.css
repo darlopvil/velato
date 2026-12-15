@@ -323,6 +323,49 @@ a.pill:focus-visible { border-color: var(--muted); }
   .sort { margin-left: 0; }
 }
 
+/* ---------- size guide (#14) ---------- */
+
+.guide { max-width: 860px; }
+
+.guide h1 { margin: 0 0 12px; font: italic 32px/1.2 var(--serif); font-weight: normal; }
+
+.guide-tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 8px; }
+
+.guide-tabs a { padding: 4px 12px; border: 1px solid var(--raised); border-radius: 999px; color: var(--text); text-decoration: none; }
+
+.guide-tabs a:hover,
+.guide-tabs a:focus-visible { border-color: var(--accent); color: var(--accent); }
+
+.guide h2 { margin: 28px 0 8px; color: var(--muted); font-size: 13px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; }
+
+.guide details { margin: 0 0 8px; padding: 10px 14px; border-radius: var(--radius); background: var(--panel); }
+
+.guide summary { cursor: pointer; font-size: 17px; }
+
+.guide details[open] > summary { color: var(--accent); margin-bottom: 10px; }
+
+/* Wide tables scroll sideways on a phone instead of squeezing. */
+.guide-table { overflow-x: auto; margin: 0 0 12px; }
+
+.guide table { border-collapse: collapse; font-size: 14px; white-space: nowrap; }
+
+.guide th,
+.guide td { padding: 6px 10px; border: 1px solid var(--raised); text-align: center; }
+
+.guide th { color: var(--muted); font-weight: 600; }
+
+.guide h3 { margin: 14px 0 6px; color: var(--muted); font-size: 13px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; }
+
+.steps { margin: 0; font-size: 14px; }
+
+.steps dt { margin-top: 8px; color: var(--text); font-weight: 600; }
+
+.steps dd { margin: 2px 0 0; color: var(--muted); }
+
+.guide-note { margin-top: 24px; color: var(--muted); font-size: 13px; }
+
+.size-guide-link { margin-left: 8px; color: var(--accent); font-size: 13px; font-weight: normal; text-transform: none; letter-spacing: 0; }
+
 /* ---------- product page ---------- */
 
 .product { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 32px; align-items: start; }

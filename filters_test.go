@@ -276,3 +276,32 @@ func TestSwatchProxyRejectsSVG(t *testing.T) {
 		t.Errorf("status %d", rec.Code)
 	}
 }
+
+func TestSearchWithFilters(t *testing.T) {
+	var asked atomic.Value
+	// The search's panel links as measured in Dec 2026: q first.
+	panel := strings.NewReplacer(braguitas+"?prefn1=", searchPath+"?q=braguitas&amp;prefn1=", braguitas+"?srule=", searchPath+"?q=braguitas&amp;srule=").Replace(panelFixture())
+	fakeTezenis(t, func(w http.ResponseWriter, r *http.Request) {
+		asked.Store(r.URL.RequestURI())
+		page := listingFixture(30, realTile("1SB070_color_578Z", "braguita_brasilena_de_encaje_reciclado", "Braguita", "5.99", false))
+		w.Write([]byte(strings.Replace(page, `<div class="search-results">`, panel+`<div class="search-results">`, 1)))
+	})
+	rec := get(t, searchPath+"?q=braguitas&prefn1=color&prefv1=Negro&srule=price-low-to-high")
+	body := rec.Body.String()
+	if got := asked.Load(); got != searchPath+"?q=braguitas&prefn1=color&prefv1=Negro&srule=price-low-to-high&start=0&sz=24" {
+		t.Errorf("asked Tezenis for %q", got)
+	}
+	for _, want := range []string{
+		`<summary>Color (1)</summary>`,
+		`href="/es/search/?q=braguitas&amp;prefn1=color&amp;prefv1=Negro%7CMarr%C3%B3n&amp;srule=price-low-to-high&amp;start=0&amp;sz=24"`,
+		`<a class="clear-filters" href="/es/search/?q=braguitas&amp;srule=price-low-to-high&amp;start=0&amp;sz=24"`,
+		`<input type="hidden" name="q" value="braguitas"><input type="hidden" name="prefn1" value="color">`,
+	} {
+		if !strings.Contains(body, want) {
+			t.Errorf("page lacks %q", want)
+		}
+	}
+	if rec := get(t, searchPath+"?q=braguitas&prefn2=color&prefv2=Negro"); rec.Code != http.StatusBadRequest {
+		t.Errorf("bad filters on a search: status %d", rec.Code)
+	}
+}

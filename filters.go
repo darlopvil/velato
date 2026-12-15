@@ -211,7 +211,8 @@ func parseFilterPanel(page []byte, path string) []filterGroup {
 }
 
 // filterLink turns a filter link of Tezenis's panel into velato's, or ""
-// if it leads anywhere but the same listing with valid filters.
+// if it leads anywhere but the same listing with valid filters. On a
+// search the link carries the search (q) as well.
 func filterLink(href, path string) string {
 	u, err := url.Parse(href)
 	if err != nil || (u.Host != "" && u.Host != upstreamHost) || u.Path != path {
@@ -219,9 +220,9 @@ func filterLink(href, path string) string {
 	}
 	q := u.Query()
 	filters, ok := parseFilters(q)
-	sort := q.Get("srule")
-	if !ok || (sort != "" && !sortRules[sort]) {
+	sort, query := q.Get("srule"), q.Get("q")
+	if !ok || (sort != "" && !sortRules[sort]) || (query != "" && !paramChecks["q"](query)) || (path == searchPath) != (query != "") {
 		return ""
 	}
-	return listingURL(path, "", filters, sort, 0)
+	return listingURL(path, query, filters, sort, 0)
 }

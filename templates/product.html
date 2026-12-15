@@ -35,7 +35,7 @@
     {{end}}
 
     {{if .Sizes}}
-    <h2>{{ui.SizesTitle}}</h2>
+    <h2>{{ui.SizesTitle}} <a class="size-guide-link" href="/es/size-guide.html">{{ui.SizeGuideTitle}}</a></h2>
     <ul class="sizes">
       {{range .Sizes}}
       <li class="size{{if not .Available}} unavailable{{end}}">

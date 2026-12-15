@@ -44,6 +44,10 @@ type uiText struct {
 	NewLabel               string
 	NoProducts             string
 	FiltersTitle           string
+	SizeGuideTitle         string
+	SizeGuideSections      string
+	HowToMeasure           string
+	SizeGuideNote          string
 	ClearFilters           string
 	PagesLabel             string
 	Previous               string
@@ -109,6 +113,8 @@ type pageData struct {
 	Category *categoryPage
 	// Product is a product page.
 	Product *productPage
+	// Guide is the size guide, by tab.
+	Guide []guideTab
 }
 
 var templateFuncs = template.FuncMap{
@@ -123,11 +129,12 @@ func loadTemplate(page string) *template.Template {
 }
 
 var templates = map[string]*template.Template{
-	"home":     loadTemplate("home"),
-	"category": loadTemplate("category"),
-	"product":  loadTemplate("product"),
-	"about":    loadTemplate("about"),
-	"error":    loadTemplate("error"),
+	"home":      loadTemplate("home"),
+	"category":  loadTemplate("category"),
+	"product":   loadTemplate("product"),
+	"about":     loadTemplate("about"),
+	"sizeguide": loadTemplate("sizeguide"),
+	"error":     loadTemplate("error"),
 }
 
 // render executes the template into a buffer before writing anything, so a

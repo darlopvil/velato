@@ -61,6 +61,7 @@ func TestProductPage(t *testing.T) {
 		`href="/es/product/braguita_brasilena_de_encaje_reciclado-1SB070_color_001.html"`, "Blanco",
 		`1SB070001-SW.jpg?sw=35&amp;sh=35&amp;sfrm=jpeg`, `aria-current="true"`,
 		"últimas unidades", "agotada", "próximamente",
+		`<a class="size-guide-link" href="/es/size-guide.html">Guía de tallas</a>`,
 		"Braguita brasileña confeccionada con encaje reciclado.\nLavar a mano.",
 		"<strong>Encaje principal:</strong> 85 % Poliamídica, 15 % Elastano", "<strong>Felpa:</strong> 100 % Algodón",
 		`href="https://www.tezenis.com` + testProduct + `"`,

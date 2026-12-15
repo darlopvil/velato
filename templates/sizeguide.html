@@ -1,0 +1,33 @@
+{{define "content"}}
+<article class="guide">
+  <h1>{{ui.SizeGuideTitle}}</h1>
+  <nav class="guide-tabs" aria-label="{{ui.SizeGuideSections}}">
+    {{range .Guide}}<a href="#{{.ID}}">{{.Label}}</a>{{end}}
+  </nav>
+  {{range .Guide}}
+  <section id="{{.ID}}">
+    <h2>{{.Label}}</h2>
+    {{range .Blocks}}
+    <details id="{{.ID}}">
+      <summary>{{.Title}}</summary>
+      {{range .Tables}}
+      <div class="guide-table">
+        <table>
+          {{range .}}<tr>{{range .}}{{if .Header}}<th{{if gt .Span 1}} colspan="{{.Span}}"{{end}}>{{.Text}}</th>{{else}}<td{{if gt .Span 1}} colspan="{{.Span}}"{{end}}>{{.Text}}</td>{{end}}{{end}}</tr>
+          {{end}}
+        </table>
+      </div>
+      {{end}}
+      {{if .Steps}}
+      <h3>{{ui.HowToMeasure}}</h3>
+      <dl class="steps">
+        {{range .Steps}}<dt>{{.Title}}</dt><dd>{{.Text}}</dd>{{end}}
+      </dl>
+      {{end}}
+    </details>
+    {{end}}
+  </section>
+  {{end}}
+  <p class="guide-note">{{ui.SizeGuideNote}}</p>
+</article>
+{{end}}
