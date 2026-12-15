@@ -2,6 +2,7 @@ package main
 
 import (
 	"encoding/json"
+	"fmt"
 	"log"
 	"net/http"
 	"regexp"
@@ -141,6 +142,7 @@ func product(w http.ResponseWriter, r *http.Request) {
 	}
 	if err == nil && res.Status != http.StatusOK {
 		log.Printf("product data answered %d", res.Status)
+		health.fail(areaProduct, fmt.Sprintf("product data answered %d", res.Status))
 		renderError(w, http.StatusBadGateway, ui.UpstreamErrorTitle, ui.UpstreamErrorMessage)
 		return
 	}
@@ -153,9 +155,12 @@ func product(w http.ResponseWriter, r *http.Request) {
 	var answer pvAnswer
 	if err := json.Unmarshal(res.Body, &answer); err != nil || answer.Product.ID != pid || answer.Product.ProductName == "" {
 		log.Printf("product data unreadable: %v", err)
+		health.fail(areaProduct, "product data unreadable")
 		renderError(w, http.StatusBadGateway, ui.ReadErrorTitle, ui.ReadErrorMessage)
 		return
 	}
+	health.ok(areaProduct)
+	health.ok(areaUpstream)
 	page := buildProduct(answer.Product, slug)
 	w.Header().Set("Cache-Control", browserCacheControl(res.Header, time.Now()))
 	render(w, http.StatusOK, "product", pageData{Title: page.Name, Product: &page})

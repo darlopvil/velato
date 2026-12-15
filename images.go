@@ -2,6 +2,7 @@ package main
 
 import (
 	"errors"
+	"fmt"
 	"net/http"
 	"path"
 	"strings"
@@ -68,6 +69,7 @@ func image(w http.ResponseWriter, r *http.Request) {
 		http.NotFound(w, r)
 		return
 	case err != nil:
+		health.fail(areaImages, "unreachable: "+err.Error())
 		w.Header().Set("Cache-Control", "no-store")
 		http.Error(w, "image unavailable", http.StatusBadGateway)
 		return
@@ -75,16 +77,19 @@ func image(w http.ResponseWriter, r *http.Request) {
 		http.NotFound(w, r)
 		return
 	case res.Status != http.StatusOK:
+		health.fail(areaImages, fmt.Sprintf("a photo answered %d", res.Status))
 		w.Header().Set("Cache-Control", "no-store")
 		http.Error(w, "image unavailable", http.StatusBadGateway)
 		return
 	}
 	ct := res.Header.Get("Content-Type")
 	if !strings.HasPrefix(ct, "image/") || strings.Contains(ct, "svg") {
+		health.fail(areaImages, "a photo came as "+ct)
 		w.Header().Set("Cache-Control", "no-store")
 		http.Error(w, "not an image", http.StatusBadGateway)
 		return
 	}
+	health.ok(areaImages)
 	w.Header().Set("Content-Type", ct)
 	w.Header().Set("Cache-Control", browserCacheControl(res.Header, time.Now()))
 	_, _ = w.Write(res.Body)

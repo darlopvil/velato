@@ -2,6 +2,7 @@ package main
 
 import (
 	"errors"
+	"fmt"
 	"log"
 	"math"
 	"net/http"
@@ -23,9 +24,11 @@ func home(w http.ResponseWriter, r *http.Request) {
 	menu, err := parseMenu(res.Body)
 	if err != nil {
 		log.Printf("home: %v", err)
+		health.fail(areaMenu, "unreadable on the home page")
 		renderError(w, http.StatusBadGateway, ui.ReadErrorTitle, ui.ReadErrorMessage)
 		return
 	}
+	health.ok(areaMenu)
 	w.Header().Set("Cache-Control", browserCacheControl(res.Header, time.Now()))
 	render(w, http.StatusOK, "home", pageData{Menu: menu})
 }
@@ -44,9 +47,11 @@ func fetchPage(w http.ResponseWriter, r *http.Request, path string) (*upstreamRe
 		return nil, false
 	case res.Status != http.StatusOK:
 		log.Printf("upstream page answered %d", res.Status)
+		health.fail(areaUpstream, fmt.Sprintf("a page answered %d", res.Status))
 		renderError(w, http.StatusBadGateway, ui.UpstreamErrorTitle, ui.UpstreamErrorMessage)
 		return nil, false
 	}
+	health.ok(areaUpstream)
 	return res, true
 }
 
@@ -66,6 +71,7 @@ func fetchPageError(w http.ResponseWriter, err error) {
 	case errors.Is(err, errNotAllowed):
 		renderError(w, http.StatusNotFound, ui.NotFoundTitle, ui.NotFoundMessage)
 	default:
+		health.fail(areaUpstream, "unreachable: "+err.Error())
 		renderError(w, http.StatusBadGateway, ui.UpstreamErrorTitle, ui.UpstreamErrorMessage)
 	}
 }

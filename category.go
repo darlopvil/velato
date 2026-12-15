@@ -72,8 +72,16 @@ func category(w http.ResponseWriter, r *http.Request) {
 	page := categoryPage{Path: path, Listing: parseListing(res.Body), Sort: sort}
 	if menu, err := parseMenu(res.Body); err == nil {
 		page.Crumbs = findPath(menu, path)
+		health.ok(areaMenu)
 	} else {
 		log.Printf("category: %v", err)
+		health.fail(areaMenu, "unreadable on a category page")
+	}
+	switch {
+	case page.Listing.Count > 0 && len(page.Listing.Tiles) == 0:
+		health.fail(areaListing, "a page counts products but no card could be read")
+	case len(page.Listing.Tiles) > 0:
+		health.ok(areaListing)
 	}
 	if n := len(page.Crumbs); n > 0 {
 		page.Sidebar = page.Crumbs[n-1]

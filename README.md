@@ -52,6 +52,11 @@ The site registers no service worker. Pages built from more than one response ta
 
 To keep each visitor's use reasonable, velato counts, per IP (IPv6 by /64), the requests that really go to Tezenis: 30 pages at once, refilled at 30 a minute, and images apart, 96 at once (four listings of 24), refilled at 48 a minute. Past a limit, velato answers 429 with the time to wait. The IP is only used for this and is never logged.
 
+## Health checks
+
+- `/health` asks Tezenis nothing: it reports what real traffic found. It answers `ok`, or 503 with one `reason:` line per problem: the guard paused after Tezenis pushed back, Tezenis unreachable, a menu, listing or product that could not be read, photos failing. Each area turns green again with its next success.
+- `/health/full` does what a person does, home page, the menu's first category, its first product and that product's first photo, and answers `ok` with each step's time, or 503 with the step that broke. Its result is kept for 30 minutes whatever the polling interval: 4 requests (about 3.1 MB decoded) per check, 192 requests a day at most.
+
 ## Running it
 
 ```bash
