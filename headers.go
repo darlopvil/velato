@@ -6,9 +6,9 @@ import (
 )
 
 // contentPolicy only lets pages use what this same server sends: its
-// stylesheet and images. No scripts at all, no third parties, no framing,
-// and forms that can only submit here.
-const contentPolicy = "default-src 'none'; script-src 'none'; style-src 'self'; img-src 'self'; " +
+// stylesheet, images and the size guide's videos. No scripts at all, no
+// third parties, no framing, and forms that can only submit here.
+const contentPolicy = "default-src 'none'; script-src 'none'; style-src 'self'; img-src 'self'; media-src 'self'; " +
 	"form-action 'self'; base-uri 'none'; frame-ancestors 'none'"
 
 // headers adds the headers every response carries. velato's own pages may

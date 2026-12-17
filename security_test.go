@@ -100,7 +100,7 @@ func TestCleanQuery(t *testing.T) {
 	if _, ok := cleanQuery(q, "pid", "sw", "sfrm"); !ok {
 		t.Error("valid pid, sw and sfrm refused")
 	}
-	for _, bad := range []string{"pid=../x", "pid=1PL2300", "sw=4000", "sfrm=png"} {
+	for _, bad := range []string{"pid=../x", "pid=1PL2300", "sw=4000", "sfrm=gif"} {
 		q, _ := url.ParseQuery(bad)
 		if _, ok := cleanQuery(q, "pid", "sw", "sfrm"); ok {
 			t.Errorf("%s accepted", bad)

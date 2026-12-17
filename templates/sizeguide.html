@@ -46,5 +46,15 @@
   {{if .Size}}<p class="calc-result">{{ui.CalcResult}}: <strong>{{.Size}}</strong>{{if .ShopURL}} <a href="{{.ShopURL}}">{{ui.CalcShop}}</a>{{end}}</p>{{end}}
   {{if .Error}}<p class="calc-error" role="alert">{{.Error}}</p>{{end}}
   <p class="calc-note">{{ui.CalcPrivacy}}</p>
+  {{with .Videos}}
+  <div class="calc-videos">
+    {{range .}}
+    <figure>
+      <video src="{{.Src}}" controls preload="metadata" playsinline></video>
+      {{if .Title}}<figcaption><strong>{{.Title}}</strong>{{if .Text}} {{.Text}}{{end}}</figcaption>{{end}}
+    </figure>
+    {{end}}
+  </div>
+  {{end}}
 </form>
 {{end}}

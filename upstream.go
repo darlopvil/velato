@@ -38,6 +38,7 @@ const (
 	kindPage kind = iota
 	kindJSON
 	kindImage
+	kindVideo
 )
 
 func (k kind) String() string {
@@ -46,6 +47,8 @@ func (k kind) String() string {
 		return "json"
 	case kindImage:
 		return "image"
+	case kindVideo:
+		return "video"
 	}
 	return "page"
 }
@@ -56,6 +59,8 @@ func (k kind) accept() string {
 		return "application/json"
 	case kindImage:
 		return "image/*"
+	case kindVideo:
+		return "video/mp4,video/*;q=0.9"
 	}
 	return "text/html,application/xhtml+xml"
 }
@@ -186,6 +191,7 @@ type call struct {
 
 type upstream struct {
 	base    string // scheme and host, without a trailing slash
+	allow   func(raw string) (kind, bool)
 	client  *http.Client
 	slots   chan struct{}
 	streams chan struct{}
@@ -198,8 +204,15 @@ type upstream struct {
 }
 
 func newUpstream(base string) *upstream {
+	return newUpstreamFor(base, classify)
+}
+
+// newUpstreamFor is a guard for one host and the paths allow lets it
+// request there.
+func newUpstreamFor(base string, allow func(string) (kind, bool)) *upstream {
 	u := &upstream{
 		base:     strings.TrimSuffix(base, "/"),
+		allow:    allow,
 		slots:    make(chan struct{}, maxConcurrent),
 		streams:  make(chan struct{}, maxStreams),
 		now:      time.Now,
@@ -221,7 +234,7 @@ func newUpstream(base string) *upstream {
 			if req.URL.Scheme != baseURL.Scheme || req.URL.Host != baseURL.Host {
 				return errNotAllowed
 			}
-			if _, ok := classify(req.URL.RequestURI()); !ok {
+			if _, ok := u.allow(req.URL.RequestURI()); !ok {
 				return errNotAllowed
 			}
 			return nil
@@ -251,7 +264,7 @@ func (u *upstream) newRequest(ctx context.Context, raw string, k kind) (*http.Re
 // flight are joined into one; while the guard is paused nothing is
 // requested at all.
 func (u *upstream) fetch(ctx context.Context, raw string) (*upstreamResponse, error) {
-	k, ok := classify(raw)
+	k, ok := u.allow(raw)
 	if !ok {
 		return nil, errNotAllowed
 	}
@@ -347,7 +360,7 @@ const (
 // answer's headers must come within requestTimeout; the body is tied to
 // the visitor's request, so leaving the page stops it.
 func (u *upstream) stream(ctx context.Context, raw, byteRange string) (*http.Response, func(), error) {
-	k, ok := classify(raw)
+	k, ok := u.allow(raw)
 	if !ok {
 		return nil, nil, errNotAllowed
 	}

@@ -1,6 +1,7 @@
 package main
 
 import (
+	"html"
 	"log"
 	"net/http"
 	"regexp"
@@ -77,6 +78,10 @@ var (
 	guideImage     = regexp.MustCompile(`<img\s[^>]*\bsrc="\s*([^"\s]+)\s*"`)
 	calcInput      = regexp.MustCompile(`<input class="value-1"`)
 	calcShopLink   = regexp.MustCompile(`<a href="([^"]+)" class="[^"]*\bbutton-step-final-link\b`)
+	calcStep       = regexp.MustCompile(`class="container-wrapper step-[0-9a-z]+[^"]*"`)
+	calcStepVideo  = regexp.MustCompile(`<video\b[^>]*\bdata-mobile-video="([^"]+)"`)
+	calcStepTitle  = regexp.MustCompile(`>\s*([1-9]\.\s[^<]{3,80}?)\s*<`)
+	calcStepText   = regexp.MustCompile(`(?s)<p\b[^>]*>\s*([^<]{30,}?)\s*</p>`)
 )
 
 // maxGuideSpan is the widest joined cell velato draws: the bra table's
@@ -203,7 +208,7 @@ func parseGuideBlocks(s, tabID string) []guideBlock {
 			}
 		}
 		if calcInput.MatchString(body) {
-			b.Calc = &braCalc{}
+			b.Calc = &braCalc{Videos: calcVideos(body)}
 			if m := calcShopLink.FindStringSubmatch(body); m != nil {
 				if p := strings.TrimPrefix(m[1], "https://"+upstreamHost); categoryPath.MatchString(p) {
 					b.Calc.shop = p
@@ -282,12 +287,57 @@ func slug(s string) string {
 // sizes from the guide's own table, which today has the script's values,
 // so what the table shows and what the calculator says never differ.
 type braCalc struct {
+	Videos    []calcVideo
 	Underbust string
 	Bust      string
 	Size      string
 	ShopURL   string
 	Error     string
 	shop      string // the bras' category, from the guide's own link
+}
+
+// calcVideo is the video of one of the calculator's steps, with the
+// step's title and text.
+type calcVideo struct {
+	Src   string
+	Title string
+	Text  string
+}
+
+// calcVideos reads the calculator's steps (measured Dec 2026): each is a
+// container-wrapper step-N with its video first, then its title ("1. Mide
+// el contorno bajo pecho") and text. The last step repeats the third
+// one's video and is left out with it. Only the phone versions, the ones
+// that play (see videoHost).
+func calcVideos(s string) []calcVideo {
+	marks := calcStep.FindAllStringIndex(s, -1)
+	seen := map[string]bool{}
+	var out []calcVideo
+	for i, m := range marks {
+		end := len(s)
+		if i+1 < len(marks) {
+			end = marks[i+1][0]
+		}
+		step := s[m[1]:end]
+		v := calcStepVideo.FindStringSubmatch(step)
+		if v == nil {
+			continue
+		}
+		src := localVideo(html.UnescapeString(v[1]))
+		if src == "" || seen[src] {
+			continue
+		}
+		seen[src] = true
+		cv := calcVideo{Src: src}
+		if t := calcStepTitle.FindStringSubmatchIndex(step); t != nil {
+			cv.Title = oneLine(plainText(step[t[2]:t[3]]))
+			if x := calcStepText.FindStringSubmatch(step[t[1]:]); x != nil {
+				cv.Text = oneLine(plainText(x[1]))
+			}
+		}
+		out = append(out, cv)
+	}
+	return out
 }
 
 var guideRange = regexp.MustCompile(`^([0-9]{1,3})\s*-\s*([0-9]{1,3})$`)
