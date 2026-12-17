@@ -1,4 +1,4 @@
-# velato
+# <img src="static/favicon.svg" alt="" width="32" height="32"> velato
 
 A lightweight, private, JavaScript-free frontend for [tezenis.com](https://www.tezenis.com). Your browser only talks to velato; velato fetches what you ask for from Tezenis at that moment and shows it as plain HTML, without trackers or ads.
 
