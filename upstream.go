@@ -20,7 +20,8 @@ import (
 // analytics, only the paths velato needs, and it backs off on its own when
 // Tezenis pushes back.
 
-// upstreamHost is the only host velato talks to.
+// upstreamHost is Tezenis's shop, where velato gets everything but the
+// size guide's videos (see videoHost).
 const upstreamHost = "www.tezenis.com"
 
 // Plain browser-like headers, the same ones the manual probes used. No
@@ -77,6 +78,7 @@ func (k kind) limit() int64 {
 	case kindImage:
 		return 1 << 20
 	}
+	// Pages. Videos are never held whole: they are streamed (streamLimit).
 	return 4 << 20
 }
 
@@ -327,8 +329,10 @@ func (u *upstream) do(ctx context.Context, raw string, k kind) (*upstreamRespons
 	start := u.now()
 	resp, err := u.client.Do(req)
 	if err != nil {
-		// Never log the path: it may carry a search.
-		log.Printf("upstream %s failed: %v", k, redact(err))
+		// Never log the path, nor hand it on: it may carry a search, and
+		// the error ends up in /health (redact).
+		err = redact(err)
+		log.Printf("upstream %s failed: %v", k, err)
 		return nil, err
 	}
 	defer resp.Body.Close()
@@ -342,7 +346,8 @@ func (u *upstream) do(ctx context.Context, raw string, k kind) (*upstreamRespons
 	body, err := io.ReadAll(io.LimitReader(resp.Body, k.limit()+1))
 	elapsed := u.now().Sub(start)
 	if err != nil {
-		log.Printf("upstream %s failed reading: %v", k, redact(err))
+		err = redact(err)
+		log.Printf("upstream %s failed reading: %v", k, err)
 		return nil, err
 	}
 	if int64(len(body)) > k.limit() {
@@ -356,14 +361,20 @@ func (u *upstream) do(ctx context.Context, raw string, k kind) (*upstreamRespons
 	return &upstreamResponse{Status: resp.StatusCode, Header: resp.Header, Body: body}, nil
 }
 
-// Streamed responses: pictures that may weigh over a megabyte (and,
-// later, videos). They get slots of their own, so a slow download never
-// holds a page up, and a cap well above anything measured (1.35 MB).
+// Streamed responses: pictures that may weigh over a megabyte, and the
+// size guide's videos. They get slots of their own, so a slow download
+// never holds a page up, and a cap well above anything measured (3.4 MB).
 const (
 	maxStreams      = 4
 	streamLimit     = 16 << 20
 	streamWriteTime = 2 * time.Minute
 )
+
+// streamLifetime is the most a stream may last, whatever the visitor or
+// Tezenis do: a body that stops arriving midway would otherwise hold its
+// slot until the visitor leaves. The same as the write time given to the
+// visitor's side (copyStream); a variable only for the tests.
+var streamLifetime = streamWriteTime
 
 // stream requests an allowed path and hands back the open response for
 // the caller to pass on as it arrives; release closes it and frees the
@@ -402,7 +413,8 @@ func (u *upstream) stream(ctx context.Context, raw, byteRange string) (*http.Res
 	resp, err := u.client.Do(req)
 	timer.Stop()
 	if err != nil {
-		log.Printf("upstream %s failed: %v", k, redact(err))
+		err = redact(err)
+		log.Printf("upstream %s failed: %v", k, err)
 		release()
 		return nil, nil, err
 	}
@@ -414,7 +426,8 @@ func (u *upstream) stream(ctx context.Context, raw, byteRange string) (*http.Res
 		return nil, nil, pb
 	}
 	u.recover()
-	return resp, func() { resp.Body.Close(); release() }, nil
+	lifetime := time.AfterFunc(streamLifetime, cancel)
+	return resp, func() { lifetime.Stop(); resp.Body.Close(); release() }, nil
 }
 
 // pushback says whether a response means "back off": a 403, a 429, any
@@ -484,7 +497,8 @@ func parseRetryAfter(v string, now time.Time) (time.Duration, bool) {
 }
 
 // redact drops the URL from a client error, so a search never reaches the
-// logs.
+// logs nor /health. What it keeps still answers errors.Is (a timeout,
+// errNotAllowed from a redirect).
 func redact(err error) error {
 	var ue *url.Error
 	if errors.As(err, &ue) {

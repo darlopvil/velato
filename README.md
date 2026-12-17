@@ -6,11 +6,14 @@ A lightweight, private, JavaScript-free frontend for [tezenis.com](https://www.t
 
 - A shop window: every department and category on the home page, with subcategories that open in place without JavaScript, read from Tezenis's own menu at the moment you open it.
 - Category pages as a shop window: photos, prices, offers and colours, 24 products a page as on Tezenis, sortable, with the category's subcategories beside them. One request to Tezenis per page.
-- Search with the same cards, sorting and pagination as a category, the search kept in the box.
+- Tezenis's filters (size, colour with its samples, type, collection…), without JavaScript; a size chosen once stays on while moving between kinds of product.
+- Search with the same cards, filters, sorting and pagination as a category, the search kept in the box.
 - Product pages: photos, price, offer, colours with their swatches, sizes with their availability, description and composition, from Tezenis's own product data (about 6 KB of JSON, never its full product page), and a link to buy on the official page.
-- Your browser only connects to velato, photos included: they go through velato under the same path as on Tezenis's image service.
+- Tezenis's guides, one click away in the header: the size guide with its bra size calculator (a form, no JavaScript) and the videos of how to measure, the guides of bras and of tights, and the style guide.
+- Your browser only connects to velato, photos and videos included: they go through velato under the same path as on Tezenis's image service and on Calzedonia's video server.
+- Accessible: checked with axe (WCAG 2.2 AA) on every kind of page, usable by keyboard and at 400% zoom.
 - No JavaScript, no cookies, no trackers and no ads.
-- Light: no web fonts and no images of its own.
+- Light: no web fonts.
 - The same URLs as tezenis.com, so a redirect rule only needs to change the host.
 
 ## Legal notice
@@ -19,7 +22,7 @@ velato is an independent, non-commercial, personal project. It is **not affiliat
 
 **velato is not a shop, reseller or intermediary.** It sells nothing, has no cart, takes no orders or payments and has no user accounts. To buy, every product links to its official page on tezenis.com.
 
-**What velato does:** when someone searches or opens a product, it requests, at that moment, the same publicly available data that tezenis.com loads for an anonymous visitor in an ordinary browser, and renders it as plain HTML without trackers, ads or JavaScript. Only the presentation changes.
+**What velato does:** when someone opens a page, searches or opens a product, it requests, at that moment, the same publicly available data that tezenis.com loads for an anonymous visitor in an ordinary browser, and renders it as plain HTML without trackers, ads or JavaScript. Only the presentation changes. It talks to two hosts only: www.tezenis.com, and images.calzedonia.com for the size guide's videos.
 
 **What velato does not do:**
 
@@ -43,13 +46,15 @@ velato keeps **no data cache**. Every response from Tezenis is dropped once the 
 |---|---|---|
 | Home, category and search pages | `no-cache, no-store, must-revalidate` | `no-store` |
 | Product data (`Product-Variation`) | `no-cache, no-store, must-revalidate` | `no-store` |
-| Product images | `public, max-age=2592000` (30 days) | `private`, with the time left (30 days minus the image's `Age`) |
+| Size and style guides | `no-cache, no-store, must-revalidate` | `no-store` |
+| Product images, filter colour samples, guides' pictures | `public, max-age=2592000` (30 days) | `private`, with the time left (30 days minus the image's `Age`) |
+| The size guide's videos (images.calzedonia.com) | nothing | `no-store` |
 
-The site registers no service worker. Pages built from more than one response take the strictest of their values.
+The site registers no service worker. Pages built from more than one response take the strictest of their values. The size guide's calculator answers with `no-store`: measurements are never kept anywhere.
 
 ## Limits
 
-To keep each visitor's use reasonable, velato counts, per IP (IPv6 by /64), the requests that really go to Tezenis: 30 pages at once, refilled at 30 a minute, and images apart, 96 at once (four listings of 24), refilled at 48 a minute. Past a limit, velato answers 429 with the time to wait. The IP is only used for this and is never logged.
+To keep each visitor's use reasonable, velato counts, per IP (IPv6 by /64), the requests that really go to Tezenis: 30 pages at once, refilled at 30 a minute, and images apart, 96 at once (four listings of 24), refilled at 48 a minute; each piece a video player asks for counts as an image. Past a limit, velato answers 429 with the time to wait. The IP is only used for this and is never logged.
 
 ## Health checks
 
