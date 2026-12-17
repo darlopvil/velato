@@ -79,7 +79,7 @@ var guideFixture = `<html><body>
 </body></html>`
 
 func TestParseSizeGuide(t *testing.T) {
-	tabs := parseSizeGuide([]byte(guideFixture))
+	tabs := parseSizeGuide(guideFixture)
 	if len(tabs) != 3 || tabs[0].ID != "mujer" || tabs[1].ID != "hombre" || tabs[2].Label != "Niños" || tabs[2].ID != "ninos" {
 		t.Fatalf("tabs: %+v", tabs)
 	}
@@ -175,7 +175,7 @@ func TestSlug(t *testing.T) {
 }
 
 func TestBraSize(t *testing.T) {
-	tabs := parseSizeGuide([]byte(guideFixture))
+	tabs := parseSizeGuide(guideFixture)
 	table := tabs[0].Blocks[0].Tables[0]
 	cases := []struct {
 		under, bust float64
@@ -284,7 +284,7 @@ func TestGuideImageProxy(t *testing.T) {
 }
 
 func TestCalcVideos(t *testing.T) {
-	tabs := parseSizeGuide([]byte(guideFixture))
+	tabs := parseSizeGuide(guideFixture)
 	v := tabs[0].Blocks[0].Calc.Videos
 	want := []calcVideo{
 		{"/get/v/all_SizeGuide_CW5222_Mesurements_DonnaBra_Step1_m_tzn.mp4", "1. Mide el contorno bajo pecho", "Colócate frente a un espejo con un sujetador sin relleno o sin sujetador."},

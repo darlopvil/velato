@@ -50,7 +50,7 @@ func TestParseListing(t *testing.T) {
 	page := listingFixture(125,
 		realTile("1SB070_color_578Z", "braguita_brasilena_de_encaje_reciclado", "Braguita Brasile&ntilde;a de Encaje Reciclado", "5.99", false),
 		realTile("1SB05V_color_019", "braguitas_brasilenas_sin_costuras", "Braguitas Brasile&ntilde;as Sin Costuras", "4.99", true))
-	l := parseListing([]byte(page))
+	l := parseListing(page)
 	if l.Count != 125 || len(l.Tiles) != 2 {
 		t.Fatalf("count %d, tiles %d", l.Count, len(l.Tiles))
 	}
@@ -73,7 +73,7 @@ func TestParseListing(t *testing.T) {
 }
 
 func TestParseListingEmpty(t *testing.T) {
-	l := parseListing([]byte(menuFixture))
+	l := parseListing(menuFixture)
 	if l.Count != 0 || len(l.Tiles) != 0 {
 		t.Errorf("count %d, tiles %d", l.Count, len(l.Tiles))
 	}

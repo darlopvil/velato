@@ -48,13 +48,14 @@ func search(w http.ResponseWriter, r *http.Request) {
 	if !ok {
 		return
 	}
+	body := string(res.Body) // one copy for both readers (see category)
 	page := categoryPage{
 		Path:       searchPath,
 		Query:      query,
-		Listing:    parseListing(res.Body),
+		Listing:    parseListing(body),
 		Sort:       sort,
 		SortFields: filterFields(query, filters),
-		Filters:    parseFilterPanel(res.Body, searchPath),
+		Filters:    parseFilterPanel(body, searchPath),
 	}
 	if len(filters) > 0 {
 		page.ClearFilters = listingURL(searchPath, query, nil, sort, 0)

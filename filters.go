@@ -158,8 +158,7 @@ var (
 // parseFilterPanel reads the filters a listing page offers, with velato's
 // links for each value. A value whose link is not one velato would follow
 // (another page, an unknown parameter) is shown without a link.
-func parseFilterPanel(page []byte, path string) []filterGroup {
-	s := string(page)
+func parseFilterPanel(s, path string) []filterGroup {
 	var groups []filterGroup
 	index := map[string]int{}
 	for _, m := range filterHeader.FindAllStringSubmatchIndex(s, -1) {

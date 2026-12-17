@@ -14,7 +14,7 @@ func fakeVideos(t *testing.T, h http.HandlerFunc) {
 	t.Helper()
 	srv := httptest.NewServer(h)
 	old := videos
-	videos = newUpstreamFor(srv.URL, classifyVideo)
+	videos = newVideoGuard(srv.URL)
 	t.Cleanup(func() { srv.Close(); videos = old })
 }
 
@@ -120,5 +120,13 @@ func TestVideoOutageLeavesPagesAlone(t *testing.T) {
 	fakeTezenis(t, func(w http.ResponseWriter, r *http.Request) { w.Write([]byte(menuFixture)) })
 	if rec := get(t, "/es/"); rec.Code != http.StatusOK {
 		t.Errorf("home after a video outage: status %d", rec.Code)
+	}
+}
+
+// Four people watching the size guide's three videos at once fit, and the
+// shop's own slots stay apart (audit, #17).
+func TestVideoSlots(t *testing.T) {
+	if cap(videos.streams) != 12 || cap(tezenis.streams) != maxStreams || videos.streams == tezenis.streams {
+		t.Errorf("video slots %d, shop slots %d", cap(videos.streams), cap(tezenis.streams))
 	}
 }

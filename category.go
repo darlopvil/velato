@@ -78,11 +78,15 @@ func category(w http.ResponseWriter, r *http.Request) {
 	if !ok {
 		return
 	}
-	listing := parseListing(res.Body)
+	// One copy of the page as text for every reader below: a page can
+	// weigh 2 MB, and each reader making its own would take four times
+	// that (audit, #17).
+	body := string(res.Body)
+	listing := parseListing(body)
 	// A guide of Tezenis's (tights, bras) lives at a category's address
 	// but lists no products: it is shown as the content it is.
 	if listing.Count == 0 && len(listing.Tiles) == 0 {
-		if content := parseContentPage(res.Body); content != nil {
+		if content := parseContentPage(body); content != nil {
 			w.Header().Set("Cache-Control", browserCacheControl(res.Header, time.Now()))
 			render(w, http.StatusOK, "content", pageData{Title: content.Title, Content: content})
 			return
@@ -93,12 +97,12 @@ func category(w http.ResponseWriter, r *http.Request) {
 		Listing:    listing,
 		Sort:       sort,
 		SortFields: filterFields("", filters),
-		Filters:    parseFilterPanel(res.Body, path),
+		Filters:    parseFilterPanel(body, path),
 	}
 	if len(filters) > 0 {
 		page.ClearFilters = listingURL(path, "", nil, sort, 0)
 	}
-	if menu, err := parseMenu(res.Body); err == nil {
+	if menu, err := parseMenu(body); err == nil {
 		page.Crumbs = findPath(menu, path)
 		health.ok(areaMenu)
 	} else {

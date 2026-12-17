@@ -52,8 +52,8 @@ var (
 )
 
 // parseStyleGuide reads a page of the guide, or returns nil.
-func parseStyleGuide(page []byte) *contentPage {
-	s := htmlComment.ReplaceAllString(string(page), "")
+func parseStyleGuide(page string) *contentPage {
+	s := htmlComment.ReplaceAllString(page, "")
 	labels, active := styleGuideTabs(s)
 	opens := sgTabOpen.FindAllStringIndex(s, -1)
 	if len(opens) == 0 {
@@ -163,7 +163,7 @@ func styleGuide(w http.ResponseWriter, r *http.Request) {
 	if !ok {
 		return
 	}
-	c := parseStyleGuide(res.Body)
+	c := parseStyleGuide(string(res.Body))
 	if c == nil {
 		log.Print("style guide: no tab could be read")
 		renderError(w, http.StatusBadGateway, ui.ReadErrorTitle, ui.ReadErrorMessage)

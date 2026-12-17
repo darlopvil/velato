@@ -146,7 +146,7 @@ func runFullCheck(ctx context.Context) (problems, details []string) {
 	if res.Status != http.StatusOK {
 		return failed("home", fmt.Sprintf("status %d", res.Status))
 	}
-	menu, err := parseMenu(res.Body)
+	menu, err := parseMenu(string(res.Body))
 	if err != nil {
 		return failed("home", "menu unreadable")
 	}
@@ -170,7 +170,7 @@ func runFullCheck(ctx context.Context) (problems, details []string) {
 	if res.Status != http.StatusOK {
 		return failed("category", fmt.Sprintf("status %d", res.Status))
 	}
-	l := parseListing(res.Body)
+	l := parseListing(string(res.Body))
 	if len(l.Tiles) == 0 {
 		return failed("category", "no product cards read")
 	}

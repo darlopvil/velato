@@ -205,7 +205,7 @@ const styleBrasFixture = `<html><head><title>Style Guide</title></head><body><he
 <footer>pie</footer></body></html>`
 
 func TestParseStyleGuide(t *testing.T) {
-	c := parseStyleGuide([]byte(styleFrontFixture))
+	c := parseStyleGuide(styleFrontFixture)
 	if c == nil {
 		t.Fatal("front page not read")
 	}
@@ -229,7 +229,7 @@ func TestParseStyleGuide(t *testing.T) {
 		t.Errorf("intro %q, got:\n%s\nwant:\n%s", c.Intro, strings.Join(got, "\n"), strings.Join(want, "\n"))
 	}
 
-	c = parseStyleGuide([]byte(styleBrasFixture))
+	c = parseStyleGuide(styleBrasFixture)
 	if c == nil || len(c.Sections) != 1 {
 		t.Fatalf("women's page: %+v", c)
 	}
@@ -245,7 +245,7 @@ func TestParseStyleGuide(t *testing.T) {
 	if k := s.Cards[1]; k.URL != "" || k.Tip != "" || k.Text != "La colección de Tezenis ofrece muchos modelos." {
 		t.Errorf("second card: %+v", k)
 	}
-	if parseStyleGuide([]byte(`<html><body>nada</body></html>`)) != nil {
+	if parseStyleGuide(`<html><body>nada</body></html>`) != nil {
 		t.Error("a page without tabs was read")
 	}
 }

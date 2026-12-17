@@ -1,6 +1,7 @@
 package main
 
 import (
+	"bytes"
 	"context"
 	"errors"
 	"fmt"
@@ -343,7 +344,7 @@ func (u *upstream) do(ctx context.Context, raw string, k kind) (*upstreamRespons
 		return nil, pb
 	}
 
-	body, err := io.ReadAll(io.LimitReader(resp.Body, k.limit()+1))
+	body, err := readBody(resp, k.limit())
 	elapsed := u.now().Sub(start)
 	if err != nil {
 		err = redact(err)
@@ -359,6 +360,21 @@ func (u *upstream) do(ctx context.Context, raw string, k kind) (*upstreamRespons
 	}
 	u.recover()
 	return &upstreamResponse{Status: resp.StatusCode, Header: resp.Header, Body: body}, nil
+}
+
+// readBody reads a body of up to limit bytes, plus one to tell when it is
+// over. io.ReadAll grows its buffer a quarter at a time past 256 KB, which
+// for a 2 MB page meant 10 MB allocated (measured in the audit, #17); a
+// buffer that starts at the announced size, or doubles from 64 KB when
+// there is none (compressed pages), stays near twice the page at most.
+func readBody(resp *http.Response, limit int64) ([]byte, error) {
+	size := int64(64 << 10)
+	if n := resp.ContentLength; n > 0 && n <= limit {
+		size = n + 1 // +1: the read that finds the end needs room
+	}
+	buf := bytes.NewBuffer(make([]byte, 0, size))
+	_, err := buf.ReadFrom(io.LimitReader(resp.Body, limit+1))
+	return buf.Bytes(), err
 }
 
 // Streamed responses: pictures that may weigh over a megabyte, and the

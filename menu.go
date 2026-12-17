@@ -118,8 +118,8 @@ var errNoMenu = errors.New("category menu not found in the page")
 // parseMenu returns the departments (Mujer, Hombre...) in menu order, then
 // any other top-level category the menu links to (gift ideas and the
 // like), each with its subcategories.
-func parseMenu(page []byte) ([]*menuNode, error) {
-	region, ok := menuRegion(string(page))
+func parseMenu(page string) ([]*menuNode, error) {
+	region, ok := menuRegion(page)
 	if !ok {
 		return nil, errNoMenu
 	}

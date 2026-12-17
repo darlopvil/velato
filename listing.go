@@ -47,8 +47,7 @@ var (
 // parseListing reads the product cards and the total count of a listing
 // page. A page with no cards is not an error: some menu entries are
 // content pages, and an empty category is possible.
-func parseListing(page []byte) listing {
-	s := string(page)
+func parseListing(s string) listing {
 	var l listing
 
 	after := 0

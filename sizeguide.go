@@ -110,7 +110,7 @@ func sizeGuide(w http.ResponseWriter, r *http.Request) {
 	if !ok {
 		return
 	}
-	tabs := parseSizeGuide(res.Body)
+	tabs := parseSizeGuide(string(res.Body))
 	if len(tabs) == 0 {
 		log.Print("size guide: no table could be read")
 		renderError(w, http.StatusBadGateway, ui.ReadErrorTitle, ui.ReadErrorMessage)
@@ -139,8 +139,7 @@ func sizeGuide(w http.ResponseWriter, r *http.Request) {
 
 // parseSizeGuide reads the tabs of the guide with their garments; tabs
 // and garments without any table are left out.
-func parseSizeGuide(page []byte) []guideTab {
-	s := string(page)
+func parseSizeGuide(s string) []guideTab {
 	list := guideTabList.FindStringSubmatch(s)
 	if list == nil {
 		return nil

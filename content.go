@@ -61,8 +61,7 @@ type contentCard struct {
 }
 
 // parseContentPage reads a content page velato knows, or returns nil.
-func parseContentPage(page []byte) *contentPage {
-	s := string(page)
+func parseContentPage(s string) *contentPage {
 	var c *contentPage
 	switch {
 	case strings.Contains(s, `<section class="tzg-`):

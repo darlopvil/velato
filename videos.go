@@ -41,7 +41,19 @@ func classifyVideo(raw string) (kind, bool) {
 
 // videos is the guard for Calzedonia's CDN: its own slots and its own
 // pauses, so a fault there never stops the shop's pages.
-var videos = newUpstreamFor("https://"+videoHost, classifyVideo)
+var videos = newVideoGuard("https://" + videoHost)
+
+// maxVideoStreams: the size guide shows three videos, and a player keeps
+// its download open while it buffers (up to streamWriteTime), so one
+// visitor can hold three slots. Twelve let four people watch the three
+// steps at once (audit, #17).
+const maxVideoStreams = 12
+
+func newVideoGuard(base string) *upstream {
+	u := newUpstreamFor(base, classifyVideo)
+	u.streams = make(chan struct{}, maxVideoStreams)
+	return u
+}
 
 // byteRange accepts the one Range a player sends: a single span of bytes.
 var byteRange = regexp.MustCompile(`^bytes=[0-9]{0,15}-[0-9]{0,15}$`)

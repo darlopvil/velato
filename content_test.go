@@ -59,7 +59,7 @@ const braFixture = `<html><head><title>Guía de sujetadores - Compra online en T
 const landing = "/on/demandware.static/-/Library-Sites-TezenisContentLibrary/default/"
 
 func TestParseTightsGuide(t *testing.T) {
-	c := parseContentPage([]byte(tightsFixture))
+	c := parseContentPage(tightsFixture)
 	if c == nil || c.Title != "La guía de medias" || len(c.Sections) != 5 {
 		t.Fatalf("%+v", c)
 	}
@@ -93,7 +93,7 @@ func TestParseTightsGuide(t *testing.T) {
 }
 
 func TestParseBraGuide(t *testing.T) {
-	c := parseContentPage([]byte(braFixture))
+	c := parseContentPage(braFixture)
 	if c == nil || c.Title != "Guía de sujetadores" || c.Intro != "Descubre nuestra guía para encontrar el sujetador perfecto para ti" ||
 		c.Image != landing+"dw9688450e/images/Landing/TZN_20221220_LP_New_Bra_Guide/all_LP_Hero_Video_Area01_BraGuide_Poster_NEW_02_tzn.jpg" {
 		t.Fatalf("%+v", c)

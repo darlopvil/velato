@@ -145,7 +145,7 @@ func TestListingURLWithFilters(t *testing.T) {
 }
 
 func TestParseFilterPanel(t *testing.T) {
-	groups := parseFilterPanel([]byte(panelFixture()), braguitas)
+	groups := parseFilterPanel(panelFixture(), braguitas)
 	if len(groups) != 4 {
 		t.Fatalf("%d groups: %+v", len(groups), groups)
 	}

@@ -82,7 +82,7 @@ func flatten(nodes []*menuNode, depth int, b *strings.Builder) {
 }
 
 func TestParseMenu(t *testing.T) {
-	roots, err := parseMenu([]byte(menuFixture))
+	roots, err := parseMenu(menuFixture)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -135,7 +135,7 @@ func TestSectionsPutUngroupedFirst(t *testing.T) {
 
 func TestParseMenuWithoutMenu(t *testing.T) {
 	for _, page := range []string{"", "<html>no menu</html>", `<a data-menu-top-level-category-id="x">x</a> no end`} {
-		if _, err := parseMenu([]byte(page)); err == nil {
+		if _, err := parseMenu(page); err == nil {
 			t.Errorf("parseMenu(%q) found a menu", page)
 		}
 	}
@@ -192,7 +192,7 @@ func TestParseMenuRealGroups(t *testing.T) {
 		grp("Material", false, "/es/mujer/ropa_interior/braguitas/encaje/", "Encaje") +
 		grp("Servicios", false, "https://www.tezenis.com/es/size-guide.html", "Gu&iacute;a de tallas") +
 		`</ul></div></div><ol class="breadcrumb"></ol>`
-	roots, err := parseMenu([]byte(page))
+	roots, err := parseMenu(page)
 	if err != nil {
 		t.Fatal(err)
 	}

@@ -21,7 +21,7 @@ func home(w http.ResponseWriter, r *http.Request) {
 	if !ok {
 		return
 	}
-	menu, err := parseMenu(res.Body)
+	menu, err := parseMenu(string(res.Body))
 	if err != nil {
 		log.Printf("home: %v", err)
 		health.fail(areaMenu, "unreadable on the home page")
