@@ -1,0 +1,35 @@
+{{define "content"}}
+{{with .Content}}
+<article class="guide content">
+  <h1>{{.Title}}</h1>
+  {{if .Intro}}<p class="content-intro">{{.Intro}}</p>{{end}}
+  {{if .Image}}<img class="content-hero" src="{{.Image}}" alt="">{{end}}
+  {{range .Sections}}
+  <section>
+    {{if .Eyebrow}}<p class="content-eyebrow">{{.Eyebrow}}</p>{{end}}
+    {{if .Title}}<h2>{{.Title}}</h2>{{end}}
+    {{if .Lead}}<p class="content-lead">{{.Lead}}</p>{{end}}
+    {{with .Link}}<p><a class="content-cta" href="{{.URL}}">{{.Label}}</a></p>{{end}}
+    {{if .Cards}}
+    <ul class="content-cards">
+      {{range .Cards}}
+      <li class="content-card">
+        {{if .Image}}{{if .URL}}<a href="{{.URL}}">{{end}}<img src="{{.Image}}" alt="" loading="lazy">{{if .URL}}</a>{{end}}{{end}}
+        {{if .Number}}<p class="card-number">{{.Number}} <span>{{ui.DenierUnit}}</span></p>{{end}}
+        {{if .Title}}<h3>{{if .URL}}<a href="{{.URL}}">{{.Title}}</a>{{else}}{{.Title}}{{end}}</h3>{{end}}
+        {{if .Tags}}<p class="card-tags">{{range $i, $t := .Tags}}{{if $i}} · {{end}}{{$t}}{{end}}</p>{{end}}
+        {{if .Text}}<p>{{.Text}}</p>{{end}}
+        {{if .Items}}<ul class="card-items">{{range .Items}}<li>{{.}}</li>{{end}}</ul>{{end}}
+        {{with .Product}}<p class="card-product"><a href="{{.URL}}">{{.Label}}</a></p>{{end}}
+        {{if .Price}}<p class="card-price">{{.Price}}</p>{{end}}
+        {{if and .URL .CTA}}<p><a class="card-cta" href="{{.URL}}">{{.CTA}}</a></p>{{end}}
+      </li>
+      {{end}}
+    </ul>
+    {{end}}
+  </section>
+  {{end}}
+  <p class="guide-note">{{ui.ContentNote}}</p>
+</article>
+{{end}}
+{{end}}

@@ -3,7 +3,11 @@ package main
 import (
 	"errors"
 	"fmt"
+	"html"
+	"io"
+	"log"
 	"net/http"
+	"net/url"
 	"path"
 	"regexp"
 	"strings"
@@ -29,13 +33,22 @@ var imageWidths = map[string]bool{"35": true, "150": true, "400": true, "600": t
 // asks for them with sh as well.
 const swatchWidth = "35"
 
+// imageFormats are the formats velato asks the image service for: JPEG,
+// and PNG where Tezenis's own URL asks for it. Some colour swatches only
+// exist that way (measured Dec 2026: 1ZC058_1748_sw.jpg answers 404 with
+// sfrm=jpeg and 200 with sfrm=png, the format its product data gives).
+var imageFormats = map[string]bool{"jpeg": true, "png": true}
+
 // imageQuery is the query velato sends to the image service, in the order
 // the site's own URLs use, so Cloudflare answers from its cache.
-func imageQuery(width string) string {
-	if width == swatchWidth {
-		return "sw=35&sh=35&sfrm=jpeg"
+func imageQuery(width, format string) string {
+	if !imageFormats[format] {
+		format = "jpeg"
 	}
-	return "sw=" + width + "&sfrm=jpeg"
+	if width == swatchWidth {
+		return "sw=35&sh=35&sfrm=" + format
+	}
+	return "sw=" + width + "&sfrm=" + format
 }
 
 var imageExts = map[string]bool{".jpg": true, ".jpeg": true, ".png": true, ".webp": true}
@@ -48,11 +61,11 @@ func image(w http.ResponseWriter, r *http.Request) {
 	}
 	q := r.URL.Query()
 	sw, sh, sfrm := q.Get("sw"), q.Get("sh"), q.Get("sfrm")
-	if !imageWidths[sw] || (sfrm != "" && sfrm != "jpeg") || (sh != "" && (sw != swatchWidth || sh != swatchWidth)) {
+	if !imageWidths[sw] || (sfrm != "" && !imageFormats[sfrm]) || (sh != "" && (sw != swatchWidth || sh != swatchWidth)) {
 		http.Error(w, "bad image parameters", http.StatusBadRequest)
 		return
 	}
-	proxyImage(w, r, r.URL.EscapedPath()+"?"+imageQuery(sw))
+	proxyImage(w, r, r.URL.EscapedPath()+"?"+imageQuery(sw, sfrm))
 }
 
 // The colour samples of the listing filters (#13): 48 px PNGs of
@@ -66,28 +79,40 @@ const swatchPrefix = "/on/demandware.static/-/Library-Sites-TezenisContentLibrar
 
 var swatchPath = regexp.MustCompile(`^` + regexp.QuoteMeta(swatchPrefix) + `dw[0-9a-f]{8}/filters/colors/[A-Z][A-Z_]{0,31}\.png$`)
 
-// The illustrations of the size guide's steps (#14): JPGs of the same
-// library, in one landing folder, all named all_SizeGuide_... (measured
-// Dec 2026: 42 of them, about 40 KB, image/jpeg, public,
-// max-age=2592000). Only those: the folder also holds the page's own
-// script, styles and SVG icons, which velato never serves.
-var guideImagePath = regexp.MustCompile(`^` + regexp.QuoteMeta(swatchPrefix) + `dw[0-9a-f]{8}/images/Landing/[A-Za-z0-9_]{1,80}/all_SizeGuide_[A-Za-z0-9_]{1,100}\.jpg$`)
+// The pictures of Tezenis's own pages: the size guide's illustrations
+// (#14) and the guides of tights and bras (measured Dec 2026): JPG, PNG
+// and WebP files of the library's images/Landing folder, straight in it
+// ("A%20Marrone.jpg", "tappa-008-denari_1ZC08B019-FI.webp") or in one
+// folder below (TZN_20221220_Size_Style_guide_restyle,
+// TZN_20221220_LP_New_Bra_Guide), all public, max-age=2592000. Only
+// those: the same folders also hold the pages' scripts, styles and SVG
+// icons, which velato never serves. The rule is checked on the path as
+// sent (escaped), the only escape allowed being a space (%20).
+var landingImagePath = regexp.MustCompile(`^` + regexp.QuoteMeta(swatchPrefix) + `dw[0-9a-f]{8}/images/Landing/(?:[A-Za-z0-9_]{1,80}/)?(?:[A-Za-z0-9_-]|%20){1,120}\.(?:jpg|png|webp)$`)
 
 // library serves the two kinds of content library images velato uses.
 func library(w http.ResponseWriter, r *http.Request) {
-	if !swatchPath.MatchString(r.URL.Path) && !guideImagePath.MatchString(r.URL.Path) {
+	p := r.URL.EscapedPath()
+	switch {
+	case swatchPath.MatchString(p):
+		// The site asks for them without a query, and so does velato.
+		proxyImage(w, r, p)
+	case landingImagePath.MatchString(p):
+		// The pages' pictures can weigh over a megabyte (measured Dec
+		// 2026: the trend cards of the guide of tights, PNGs of 1.0 to
+		// 1.35 MB), and the image service does not shrink them (404): they
+		// are passed on as they arrive instead of being held whole.
+		streamImage(w, r, p)
+	default:
 		http.NotFound(w, r)
-		return
 	}
-	// The site asks for them without a query, and so does velato.
-	proxyImage(w, r, r.URL.Path)
 }
 
-// localGuideImage turns an illustration's URL into velato's path (the
-// same one), or "" if it is not one velato serves.
-func localGuideImage(raw string) string {
-	p := strings.TrimPrefix(raw, "https://"+upstreamHost)
-	if !guideImagePath.MatchString(p) {
+// localLandingImage turns a picture's URL into velato's path (the same
+// one), or "" if it is not one velato serves.
+func localLandingImage(raw string) string {
+	p := strings.TrimPrefix(strings.TrimSpace(raw), "https://"+upstreamHost)
+	if !landingImagePath.MatchString(p) {
 		return ""
 	}
 	return p
@@ -160,5 +185,75 @@ func localImage(raw, width string) string {
 	if !strings.HasPrefix(p, catalogImagePrefix) || !imageExts[strings.ToLower(path.Ext(p))] || !imageWidths[width] {
 		return ""
 	}
-	return p + "?" + imageQuery(width)
+	format := ""
+	if u, err := url.Parse(html.UnescapeString(raw)); err == nil {
+		format = u.Query().Get("sfrm")
+	}
+	return p + "?" + imageQuery(width, format)
+}
+
+// streamImage passes a large picture on as it arrives, with the same
+// answers as proxyImage for every failure.
+func streamImage(w http.ResponseWriter, r *http.Request, target string) {
+	if _, ok := imageLimit.take(visitor(r.Context())); !ok {
+		w.Header().Set("Retry-After", "60")
+		http.Error(w, "too many images", http.StatusTooManyRequests)
+		return
+	}
+	resp, release, err := tezenis.stream(r.Context(), target, "")
+	var paused pausedError
+	var pb pushbackError
+	switch {
+	case errors.As(err, &paused), errors.As(err, &pb):
+		w.Header().Set("Cache-Control", "no-store")
+		http.Error(w, "paused", http.StatusServiceUnavailable)
+		return
+	case errors.Is(err, errNotAllowed):
+		http.NotFound(w, r)
+		return
+	case err != nil:
+		health.fail(areaImages, "unreachable: "+err.Error())
+		w.Header().Set("Cache-Control", "no-store")
+		http.Error(w, "image unavailable", http.StatusBadGateway)
+		return
+	}
+	defer release()
+	ct := resp.Header.Get("Content-Type")
+	switch {
+	case resp.StatusCode == http.StatusNotFound:
+		http.NotFound(w, r)
+		return
+	case resp.StatusCode != http.StatusOK:
+		health.fail(areaImages, fmt.Sprintf("an image answered %d", resp.StatusCode))
+		w.Header().Set("Cache-Control", "no-store")
+		http.Error(w, "image unavailable", http.StatusBadGateway)
+		return
+	case !strings.HasPrefix(ct, "image/") || strings.Contains(ct, "svg"):
+		health.fail(areaImages, "an image came as "+ct)
+		w.Header().Set("Cache-Control", "no-store")
+		http.Error(w, "not an image", http.StatusBadGateway)
+		return
+	case resp.ContentLength > streamLimit:
+		log.Printf("upstream image too large: %d bytes", resp.ContentLength)
+		w.Header().Set("Cache-Control", "no-store")
+		http.Error(w, "image too large", http.StatusBadGateway)
+		return
+	}
+	health.ok(areaImages)
+	w.Header().Set("Content-Type", ct)
+	if resp.ContentLength >= 0 {
+		w.Header().Set("Content-Length", fmt.Sprint(resp.ContentLength))
+	}
+	w.Header().Set("Cache-Control", browserCacheControl(resp.Header, time.Now()))
+	copyStream(w, resp.Body)
+}
+
+// copyStream copies an upstream body to the browser, up to streamLimit,
+// giving itself streamWriteTime past the server's general write timeout.
+func copyStream(w http.ResponseWriter, body io.Reader) {
+	_ = http.NewResponseController(w).SetWriteDeadline(time.Now().Add(streamWriteTime))
+	if _, err := io.Copy(w, io.LimitReader(body, streamLimit)); err != nil {
+		// A visitor leaving mid-way is ordinary; nothing else to do.
+		return
+	}
 }

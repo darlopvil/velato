@@ -17,8 +17,10 @@
       <input id="q" type="search" name="q" value="{{.Query}}" placeholder="{{ui.SearchPlaceholder}}" maxlength="200">
       <button type="submit">{{ui.SearchButton}}</button>
     </form>
+    <nav class="guides" aria-label="{{ui.GuidesLabel}}">
+      {{range ui.Guides}}<a href="{{.Path}}">{{.Label}}</a>{{end}}
+    </nav>
     <nav class="links">
-      <a href="/es/size-guide.html">{{ui.SizeGuideTitle}}</a>
       <a href="/about">{{ui.About}}</a>
     </nav>
   </div>

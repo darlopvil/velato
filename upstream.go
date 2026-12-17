@@ -77,8 +77,8 @@ func (k kind) limit() int64 {
 
 // The paths velato may request. Product data comes from one Commerce Cloud
 // controller; images from the image service, and the filters' colour
-// samples and the size guide's illustrations from two folders of the
-// content library (swatchPath, guideImagePath); everything else is a
+// samples and the pictures of Tezenis's own pages from two folders of the
+// content library (swatchPath, landingImagePath); everything else is a
 // market page under /es/.
 const (
 	marketPrefix         = "/es/"
@@ -113,7 +113,7 @@ func classify(raw string) (kind, bool) {
 		return kindJSON, true
 	case strings.HasPrefix(p, imagePrefix):
 		return kindImage, true
-	case swatchPath.MatchString(p), guideImagePath.MatchString(p):
+	case swatchPath.MatchString(p), landingImagePath.MatchString(u.EscapedPath()):
 		return kindImage, true
 	case strings.HasPrefix(p, marketPrefix):
 		section, _, _ := strings.Cut(strings.TrimPrefix(p, marketPrefix), "/")
@@ -185,10 +185,11 @@ type call struct {
 }
 
 type upstream struct {
-	base   string // scheme and host, without a trailing slash
-	client *http.Client
-	slots  chan struct{}
-	now    func() time.Time
+	base    string // scheme and host, without a trailing slash
+	client  *http.Client
+	slots   chan struct{}
+	streams chan struct{}
+	now     func() time.Time
 
 	mu          sync.Mutex
 	inflight    map[string]*call
@@ -200,6 +201,7 @@ func newUpstream(base string) *upstream {
 	u := &upstream{
 		base:     strings.TrimSuffix(base, "/"),
 		slots:    make(chan struct{}, maxConcurrent),
+		streams:  make(chan struct{}, maxStreams),
 		now:      time.Now,
 		inflight: map[string]*call{},
 	}
@@ -328,6 +330,67 @@ func (u *upstream) do(ctx context.Context, raw string, k kind) (*upstreamRespons
 	}
 	u.recover()
 	return &upstreamResponse{Status: resp.StatusCode, Header: resp.Header, Body: body}, nil
+}
+
+// Streamed responses: pictures that may weigh over a megabyte (and,
+// later, videos). They get slots of their own, so a slow download never
+// holds a page up, and a cap well above anything measured (1.35 MB).
+const (
+	maxStreams      = 4
+	streamLimit     = 16 << 20
+	streamWriteTime = 2 * time.Minute
+)
+
+// stream requests an allowed path and hands back the open response for
+// the caller to pass on as it arrives; release closes it and frees the
+// slot. Nothing is shared between callers and nothing is held whole. The
+// answer's headers must come within requestTimeout; the body is tied to
+// the visitor's request, so leaving the page stops it.
+func (u *upstream) stream(ctx context.Context, raw, byteRange string) (*http.Response, func(), error) {
+	k, ok := classify(raw)
+	if !ok {
+		return nil, nil, errNotAllowed
+	}
+	u.mu.Lock()
+	if until := u.pausedUntil; u.now().Before(until) {
+		u.mu.Unlock()
+		return nil, nil, pausedError{until}
+	}
+	u.mu.Unlock()
+
+	select {
+	case u.streams <- struct{}{}:
+	case <-ctx.Done():
+		return nil, nil, ctx.Err()
+	}
+	ctx, cancel := context.WithCancel(ctx)
+	release := func() { cancel(); <-u.streams }
+
+	req, err := u.newRequest(ctx, raw, k)
+	if err != nil {
+		release()
+		return nil, nil, err
+	}
+	if byteRange != "" {
+		req.Header.Set("Range", byteRange)
+	}
+	timer := time.AfterFunc(requestTimeout, cancel)
+	resp, err := u.client.Do(req)
+	timer.Stop()
+	if err != nil {
+		log.Printf("upstream %s failed: %v", k, redact(err))
+		release()
+		return nil, nil, err
+	}
+	if pb, ok := pushback(k, resp); ok {
+		resp.Body.Close()
+		release()
+		u.pause(resp.Header.Get("Retry-After"))
+		log.Printf("upstream %s paused: %v, cf-ray %s", k, pb, resp.Header.Get("Cf-Ray"))
+		return nil, nil, pb
+	}
+	u.recover()
+	return resp, func() { resp.Body.Close(); release() }, nil
 }
 
 // pushback says whether a response means "back off": a 403, a 429, any

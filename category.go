@@ -78,9 +78,19 @@ func category(w http.ResponseWriter, r *http.Request) {
 	if !ok {
 		return
 	}
+	listing := parseListing(res.Body)
+	// A guide of Tezenis's (tights, bras) lives at a category's address
+	// but lists no products: it is shown as the content it is.
+	if listing.Count == 0 && len(listing.Tiles) == 0 {
+		if content := parseContentPage(res.Body); content != nil {
+			w.Header().Set("Cache-Control", browserCacheControl(res.Header, time.Now()))
+			render(w, http.StatusOK, "content", pageData{Title: content.Title, Content: content})
+			return
+		}
+	}
 	page := categoryPage{
 		Path:       path,
-		Listing:    parseListing(res.Body),
+		Listing:    listing,
 		Sort:       sort,
 		SortFields: filterFields("", filters),
 		Filters:    parseFilterPanel(res.Body, path),

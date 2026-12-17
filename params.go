@@ -28,7 +28,7 @@ var paramChecks = map[string]func(string) bool{
 	// sw and sfrm are the image service's width and format: only the ones
 	// the site itself uses (see imageWidths).
 	"sw":   func(v string) bool { return imageWidths[v] },
-	"sfrm": func(v string) bool { return v == "jpeg" },
+	"sfrm": func(v string) bool { return imageFormats[v] },
 }
 
 // maxQueryRunes is the length of velato's own search box.

@@ -27,7 +27,7 @@ import (
 //     (colspan, two in all; no rowspan). One of the Medias tables is
 //     empty.
 //   - Most steps come with an illustration (a JPG of the content library,
-//     right before the step), which velato serves (see guideImagePath).
+//     right before the step), which velato serves (see landingImagePath).
 //     The bra steps have videos on another host instead, which velato
 //     leaves out: their text says the same.
 //   - The bra section has a calculator (see braSize).
@@ -193,7 +193,7 @@ func parseGuideBlocks(s, tabID string) []guideBlock {
 		for _, st := range guideStepPair.FindAllStringSubmatchIndex(body, -1) {
 			step := guideStep{Title: plainText(body[st[2]:st[3]]), Text: oneLine(plainText(body[st[4]:st[5]]))}
 			for _, im := range guideImage.FindAllStringSubmatch(body[after:st[0]], -1) {
-				if local := localGuideImage(im[1]); local != "" {
+				if local := localLandingImage(im[1]); local != "" {
 					step.Image = local
 				}
 			}

@@ -58,6 +58,10 @@ type uiText struct {
 	CalcNumber             string
 	CalcRange              string
 	CalcPrivacy            string
+	GuidesLabel            string
+	Guides                 []navLink
+	DenierUnit             string
+	ContentNote            string
 	ClearFilters           string
 	PagesLabel             string
 	Previous               string
@@ -126,6 +130,8 @@ type pageData struct {
 	// Guide is the size guide, by tab, and Calc its bra size calculator.
 	Guide []guideTab
 	Calc  *braCalc
+	// Content is a guide of Tezenis's (tights, bras).
+	Content *contentPage
 }
 
 var templateFuncs = template.FuncMap{
@@ -145,6 +151,7 @@ var templates = map[string]*template.Template{
 	"product":   loadTemplate("product"),
 	"about":     loadTemplate("about"),
 	"sizeguide": loadTemplate("sizeguide"),
+	"content":   loadTemplate("content"),
 	"error":     loadTemplate("error"),
 }
 
@@ -161,4 +168,10 @@ func render(w http.ResponseWriter, status int, page string, data pageData) {
 	w.Header().Set("Content-Type", "text/html; charset=utf-8")
 	w.WriteHeader(status)
 	_, _ = buf.WriteTo(w)
+}
+
+// navLink is a link of the header's row of guides.
+type navLink struct {
+	Label string
+	Path  string
 }
