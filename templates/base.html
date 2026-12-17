@@ -9,6 +9,7 @@
 <link rel="stylesheet" href="/static/style.css">
 </head>
 <body>
+<a class="skip" href="#main">{{ui.SkipToContent}}</a>
 <header class="top">
   <div class="bar">
     <a class="brand" href="/es/">velato</a>
@@ -26,7 +27,7 @@
   </div>
   <div class="lace" aria-hidden="true"></div>
 </header>
-<main>
+<main id="main" tabindex="-1">
 {{block "content" .}}{{end}}
 </main>
 <footer>

@@ -276,6 +276,10 @@ func TestStyleGuidePages(t *testing.T) {
 		"<h1>Guía de estilo</h1>", "Sigue nuestros consejos de estilo", "<h2>Mujer</h2>", "<h2>Hombre</h2>", "<h2>Niños</h2>",
 		`<a href="/es/style-guide-woman-bras.html">Sujetadores</a>`, `href="/es/search/?cgid=Tezenis_Kids_Girls_Knitwear"`,
 		`<a href="/es/style-guide.html">Guía de estilo</a>`,
+		// Accessibility (#16): the way past the header, and one stop per
+		// card (the picture's link is skipped, the title's is not).
+		`<a class="skip" href="#main">Saltar al contenido</a>`, `<main id="main" tabindex="-1">`,
+		`<a href="/es/hombre/ropa_interior/boxers/" tabindex="-1" aria-hidden="true"><img`,
 	} {
 		if !strings.Contains(body, want) {
 			t.Errorf("front page lacks %q", want)

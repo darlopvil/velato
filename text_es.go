@@ -3,6 +3,7 @@ package main
 // ui is the text for the only market served so far, /es/.
 var ui = uiText{
 	Lang:                 "es",
+	SkipToContent:        "Saltar al contenido",
 	SearchLabel:          "Buscar en Tezenis",
 	SearchPlaceholder:    "pijama, sujetador, calcetines…",
 	SearchButton:         "Buscar",

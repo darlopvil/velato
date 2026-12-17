@@ -14,7 +14,9 @@
     <ul class="content-cards">
       {{range .Cards}}
       <li class="content-card">
-        {{if .Image}}{{if .URL}}<a href="{{.URL}}">{{end}}<img src="{{.Image}}" alt="" loading="lazy">{{if .URL}}</a>{{end}}{{end}}
+        {{/* The picture links where the title does: one stop for the
+             keyboard and screen readers, the title's. */}}
+        {{if .Image}}{{if and .URL .Title}}<a href="{{.URL}}" tabindex="-1" aria-hidden="true">{{else if .URL}}<a href="{{.URL}}" aria-label="{{or .CTA .Text}}">{{end}}<img src="{{.Image}}" alt="" loading="lazy">{{if .URL}}</a>{{end}}{{end}}
         {{if .Number}}<p class="card-number">{{.Number}} <span>{{ui.DenierUnit}}</span></p>{{end}}
         {{if .Title}}<h3>{{if .URL}}<a href="{{.URL}}">{{.Title}}</a>{{else}}{{.Title}}{{end}}</h3>{{end}}
         {{if .Tags}}<p class="card-tags">{{range $i, $t := .Tags}}{{if $i}} · {{end}}{{$t}}{{end}}</p>{{end}}

@@ -13,6 +13,7 @@ import (
 // it comes.
 type uiText struct {
 	Lang              string
+	SkipToContent     string
 	SearchLabel       string
 	SearchPlaceholder string
 	SearchButton      string
