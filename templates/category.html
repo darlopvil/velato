@@ -11,7 +11,7 @@
   {{if or .Sidebar .Filters}}
   <aside class="sidebar">
     {{with .Sidebar}}
-    <a class="category-name" href="{{.Path}}">{{.Label}}</a>
+    <a class="category-name" href="{{.Path}}{{.Query}}">{{.Label}}</a>
     {{if .Children}}<ul class="subcategories">{{template "sections" .}}</ul>{{end}}
     {{end}}
     {{if .Filters}}

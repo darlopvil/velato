@@ -74,6 +74,7 @@ func routes() http.Handler {
 	// Product pages, at the path Tezenis's listings link.
 	mux.HandleFunc("GET /es/product/", product)
 	mux.HandleFunc("GET "+sizeGuidePath, sizeGuide)
+	mux.HandleFunc("POST "+sizeGuidePath, sizeGuide)
 	// Every other page under the market is a category listing.
 	mux.HandleFunc("GET /es/", category)
 	mux.HandleFunc("GET /{$}", func(w http.ResponseWriter, r *http.Request) {
@@ -97,7 +98,7 @@ func routes() http.Handler {
 
 	// Product photos, under the same path as Tezenis's image service.
 	mux.HandleFunc("GET "+catalogImagePrefix, image)
-	mux.HandleFunc("GET "+swatchPrefix, swatch)
+	mux.HandleFunc("GET "+swatchPrefix, library)
 
 	// Health checks for monitors (#11).
 	mux.HandleFunc("GET /health", healthCheck)

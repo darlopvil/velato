@@ -66,13 +66,31 @@ const swatchPrefix = "/on/demandware.static/-/Library-Sites-TezenisContentLibrar
 
 var swatchPath = regexp.MustCompile(`^` + regexp.QuoteMeta(swatchPrefix) + `dw[0-9a-f]{8}/filters/colors/[A-Z][A-Z_]{0,31}\.png$`)
 
-func swatch(w http.ResponseWriter, r *http.Request) {
-	if !swatchPath.MatchString(r.URL.Path) {
+// The illustrations of the size guide's steps (#14): JPGs of the same
+// library, in one landing folder, all named all_SizeGuide_... (measured
+// Dec 2026: 42 of them, about 40 KB, image/jpeg, public,
+// max-age=2592000). Only those: the folder also holds the page's own
+// script, styles and SVG icons, which velato never serves.
+var guideImagePath = regexp.MustCompile(`^` + regexp.QuoteMeta(swatchPrefix) + `dw[0-9a-f]{8}/images/Landing/[A-Za-z0-9_]{1,80}/all_SizeGuide_[A-Za-z0-9_]{1,100}\.jpg$`)
+
+// library serves the two kinds of content library images velato uses.
+func library(w http.ResponseWriter, r *http.Request) {
+	if !swatchPath.MatchString(r.URL.Path) && !guideImagePath.MatchString(r.URL.Path) {
 		http.NotFound(w, r)
 		return
 	}
 	// The site asks for them without a query, and so does velato.
 	proxyImage(w, r, r.URL.Path)
+}
+
+// localGuideImage turns an illustration's URL into velato's path (the
+// same one), or "" if it is not one velato serves.
+func localGuideImage(raw string) string {
+	p := strings.TrimPrefix(raw, "https://"+upstreamHost)
+	if !guideImagePath.MatchString(p) {
+		return ""
+	}
+	return p
 }
 
 // localSwatch turns a colour sample's URL into velato's path (the same

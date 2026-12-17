@@ -8,6 +8,7 @@ import (
 	"strings"
 	"time"
 	"unicode"
+	"unicode/utf8"
 )
 
 // The size guide (#14): one page for the whole shop, linked from the menu
@@ -25,9 +26,11 @@ import (
 //   - The tables are text. Only the bra and bikini top ones join cells
 //     (colspan, two in all; no rowspan). One of the Medias tables is
 //     empty.
-//   - The bra section also has a JavaScript calculator and the steps come
-//     with illustrations; velato shows neither: the bra table gives the
-//     same answer, and the steps are text.
+//   - Most steps come with an illustration (a JPG of the content library,
+//     right before the step), which velato serves (see guideImagePath).
+//     The bra steps have videos on another host instead, which velato
+//     leaves out: their text says the same.
+//   - The bra section has a calculator (see braSize).
 //
 // The page also carries two tables of the privacy policy, which are not
 // guide-type__table and are left out.
@@ -44,17 +47,21 @@ type guideBlock struct {
 	Title  string
 	Steps  []guideStep
 	Tables [][][]guideCell
+	// Calc is the bra size calculator, in the block that has it.
+	Calc *braCalc
 }
 
 type guideStep struct {
 	Title string
 	Text  string
+	Image string // velato path of its illustration, if any
 }
 
 type guideCell struct {
 	Text   string
 	Header bool
 	Span   int
+	Hit    bool // the size the calculator found
 }
 
 var (
@@ -67,13 +74,30 @@ var (
 	guideRow       = regexp.MustCompile(`(?s)<tr\b[^>]*>(.*?)</tr>`)
 	guideCellTag   = regexp.MustCompile(`(?s)<(t[hd])\b([^>]*)>(.*?)</t[hd]>`)
 	guideColspan   = regexp.MustCompile(`\bcolspan="([0-9]{1,2})"`)
+	guideImage     = regexp.MustCompile(`<img\s[^>]*\bsrc="\s*([^"\s]+)\s*"`)
+	calcInput      = regexp.MustCompile(`<input class="value-1"`)
+	calcShopLink   = regexp.MustCompile(`<a href="([^"]+)" class="[^"]*\bbutton-step-final-link\b`)
 )
 
 // maxGuideSpan is the widest joined cell velato draws: the bra table's
 // "Busto (cm)" spans its six columns.
 const maxGuideSpan = 12
 
+// sizeGuide shows the guide (GET) and, with the two measurements of the
+// bra calculator (POST), the size they give. The measurements come in the
+// request's body, so they stay out of addresses, history and logs, and
+// they never reach Tezenis: velato asks it for the guide alone.
 func sizeGuide(w http.ResponseWriter, r *http.Request) {
+	var underbust, bust string
+	calculate := r.Method == http.MethodPost
+	if calculate {
+		r.Body = http.MaxBytesReader(w, r.Body, 1<<10)
+		if err := r.ParseForm(); err != nil {
+			renderError(w, http.StatusBadRequest, ui.BadRequestTitle, ui.BadRequestMessage)
+			return
+		}
+		underbust, bust = r.PostForm.Get("underbust"), r.PostForm.Get("bust")
+	}
 	if !allow(w, r, pageLimit) {
 		return
 	}
@@ -87,8 +111,25 @@ func sizeGuide(w http.ResponseWriter, r *http.Request) {
 		renderError(w, http.StatusBadGateway, ui.ReadErrorTitle, ui.ReadErrorMessage)
 		return
 	}
-	w.Header().Set("Cache-Control", browserCacheControl(res.Header, time.Now()))
-	render(w, http.StatusOK, "sizeguide", pageData{Title: ui.SizeGuideTitle, Guide: tabs})
+	// The calculator goes at the top of the page, where the header's link
+	// lands, rather than inside the bra section.
+	var calc *braCalc
+	for i := range tabs {
+		for j := range tabs[i].Blocks {
+			if b := &tabs[i].Blocks[j]; b.Calc != nil && len(b.Tables) > 0 && calc == nil {
+				calc = b.Calc
+				if calculate {
+					calc.run(b.Tables[0], underbust, bust)
+				}
+			}
+		}
+	}
+	if calculate {
+		w.Header().Set("Cache-Control", "no-store")
+	} else {
+		w.Header().Set("Cache-Control", browserCacheControl(res.Header, time.Now()))
+	}
+	render(w, http.StatusOK, "sizeguide", pageData{Title: ui.SizeGuideTitle, Guide: tabs, Calc: calc})
 }
 
 // parseSizeGuide reads the tabs of the guide with their garments; tabs
@@ -146,9 +187,27 @@ func parseGuideBlocks(s, tabID string) []guideBlock {
 		body := s[h[1]:stop]
 		title := plainText(s[h[2]:h[3]])
 		b := guideBlock{ID: tabID + "-" + slug(title), Title: title}
-		for _, st := range guideStepPair.FindAllStringSubmatch(body, -1) {
-			if t, x := plainText(st[1]), oneLine(plainText(st[2])); t != "" && x != "" {
-				b.Steps = append(b.Steps, guideStep{t, x})
+		// Each step's illustration is the last one between it and the step
+		// before.
+		after := 0
+		for _, st := range guideStepPair.FindAllStringSubmatchIndex(body, -1) {
+			step := guideStep{Title: plainText(body[st[2]:st[3]]), Text: oneLine(plainText(body[st[4]:st[5]]))}
+			for _, im := range guideImage.FindAllStringSubmatch(body[after:st[0]], -1) {
+				if local := localGuideImage(im[1]); local != "" {
+					step.Image = local
+				}
+			}
+			after = st[1]
+			if step.Title != "" && step.Text != "" {
+				b.Steps = append(b.Steps, step)
+			}
+		}
+		if calcInput.MatchString(body) {
+			b.Calc = &braCalc{}
+			if m := calcShopLink.FindStringSubmatch(body); m != nil {
+				if p := strings.TrimPrefix(m[1], "https://"+upstreamHost); categoryPath.MatchString(p) {
+					b.Calc.shop = p
+				}
 			}
 		}
 		for _, t := range guideTable.FindAllStringSubmatch(body, -1) {
@@ -209,4 +268,123 @@ func slug(s string) string {
 		}
 	}
 	return b.String()
+}
+
+// braCalc is the bra size calculator, worked out the way Tezenis's own
+// (measured Dec 2026 in TZN_20221215_Size_guide_restyle_04_EU_2.js, read,
+// not copied): two measurements in cm, the under-bust one between 68 and
+// 92 and the bust one between 78 and 108; each picks the first row or
+// column whose upper bound is not below it (72.5 falls in 73-77); an
+// empty cell, like a measurement out of range, has no size. Its answer
+// links to the bras with that size as a filter (prefn1=size&prefv1=85C),
+// as Tezenis's does. velato also takes a decimal comma ("75,5"), which
+// Tezenis's script turns down as not a number, and reads the bounds and
+// sizes from the guide's own table, which today has the script's values,
+// so what the table shows and what the calculator says never differ.
+type braCalc struct {
+	Underbust string
+	Bust      string
+	Size      string
+	ShopURL   string
+	Error     string
+	shop      string // the bras' category, from the guide's own link
+}
+
+var guideRange = regexp.MustCompile(`^([0-9]{1,3})\s*-\s*([0-9]{1,3})$`)
+
+// maxMeasureRunes fits "103,25" and little else.
+const maxMeasureRunes = 8
+
+func (c *braCalc) run(table [][]guideCell, underbust, bust string) {
+	c.Underbust, c.Bust = strings.TrimSpace(underbust), strings.TrimSpace(bust)
+	if c.Underbust == "" || c.Bust == "" {
+		c.Error = ui.CalcEmpty
+		return
+	}
+	u, okU := measure(c.Underbust)
+	b, okB := measure(c.Bust)
+	if !okU || !okB {
+		c.Error = ui.CalcNumber
+		return
+	}
+	row, col, ok := braSize(table, u, b)
+	if !ok {
+		c.Error = ui.CalcRange
+		return
+	}
+	table[row][col].Hit = true
+	c.Size = table[row][col].Text
+	if c.shop != "" {
+		c.ShopURL = listingURL(c.shop, "", []filter{{Attr: "size", Values: []string{c.Size}}}, "", 0)
+	}
+}
+
+// measure reads a measurement in cm, with a decimal point or comma.
+func measure(s string) (float64, bool) {
+	if utf8.RuneCountInString(s) > maxMeasureRunes {
+		return 0, false
+	}
+	v, err := strconv.ParseFloat(strings.Replace(s, ",", ".", 1), 64)
+	return v, err == nil && v > 0 && v < 1000
+}
+
+// braSize finds the cell of the bra table for two measurements. The table
+// has a row of bust ranges (the columns) and, below it, rows that start
+// with an under-bust range.
+func braSize(table [][]guideCell, underbust, bust float64) (row, col int, ok bool) {
+	type bound struct {
+		index    int
+		low, top float64
+	}
+	parse := func(c guideCell) (float64, float64, bool) {
+		m := guideRange.FindStringSubmatch(strings.TrimSpace(c.Text))
+		if m == nil {
+			return 0, 0, false
+		}
+		lo, _ := strconv.Atoi(m[1])
+		hi, _ := strconv.Atoi(m[2])
+		return float64(lo), float64(hi), lo <= hi
+	}
+	pick := func(bounds []bound, v float64) (int, bool) {
+		if len(bounds) == 0 || v < bounds[0].low || v > bounds[len(bounds)-1].top {
+			return 0, false
+		}
+		for _, b := range bounds {
+			if v <= b.top {
+				return b.index, true
+			}
+		}
+		return 0, false
+	}
+
+	var cols, rows []bound
+	head := -1
+	for i, r := range table {
+		var found []bound
+		for j, c := range r {
+			if lo, hi, ok := parse(c); ok && !c.Header {
+				found = append(found, bound{j, lo, hi})
+			}
+		}
+		if len(found) >= 2 {
+			cols, head = found, i
+			break
+		}
+	}
+	if head < 0 {
+		return 0, 0, false
+	}
+	for i := head + 1; i < len(table); i++ {
+		if len(table[i]) > 0 && table[i][0].Header {
+			if lo, hi, ok := parse(table[i][0]); ok {
+				rows = append(rows, bound{i, lo, hi})
+			}
+		}
+	}
+	col, okC := pick(cols, bust)
+	row, okR := pick(rows, underbust)
+	if !okC || !okR || col >= len(table[row]) || table[row][col].Text == "" {
+		return 0, 0, false
+	}
+	return row, col, true
 }

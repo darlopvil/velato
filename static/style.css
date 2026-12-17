@@ -58,7 +58,17 @@ a { color: var(--accent); }
   text-decoration: none;
 }
 
-.about { margin-left: auto; color: var(--muted); font-size: 14px; }
+.links { display: flex; gap: 16px; margin-left: auto; }
+
+.links a { color: var(--muted); font-size: 14px; white-space: nowrap; }
+
+/* On a phone the search box takes a row of its own, under the name and
+   the links, instead of squeezing its button out. */
+@media (max-width: 700px) {
+  .bar { flex-wrap: wrap; gap: 10px 16px; }
+  .search { order: 3; flex: 1 1 100%; max-width: none; }
+  .search input { min-width: 0; }
+}
 
 /* Lace edge: a row of half circles drawn by CSS alone. */
 .lace {
@@ -356,11 +366,48 @@ a.pill:focus-visible { border-color: var(--muted); }
 
 .guide h3 { margin: 14px 0 6px; color: var(--muted); font-size: 13px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; }
 
-.steps { margin: 0; font-size: 14px; }
+.steps { display: grid; gap: 12px; margin: 0; padding: 0; list-style: none; font-size: 14px; }
 
-.steps dt { margin-top: 8px; color: var(--text); font-weight: 600; }
+.steps li { display: flex; gap: 14px; align-items: flex-start; }
 
-.steps dd { margin: 2px 0 0; color: var(--muted); }
+.steps img { width: 160px; max-width: 40%; height: auto; border-radius: var(--radius); background: var(--raised); }
+
+.steps strong { color: var(--text); }
+
+.steps p { margin: 2px 0 0; color: var(--muted); }
+
+/* The bra calculator: a form, no JavaScript. */
+.calc { margin: 0 0 18px; padding: 14px 16px; border-radius: var(--radius); background: var(--panel); }
+
+.guide .calc h2 { margin: 0 0 10px; }
+
+.calc-fields { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 10px 14px; }
+
+.calc label { display: grid; gap: 4px; color: var(--muted); font-size: 13px; }
+
+.calc input {
+  width: 9em;
+  padding: 7px 10px;
+  border: 1px solid var(--raised);
+  border-radius: var(--radius);
+  background: var(--bg);
+  color: var(--text);
+  font: inherit;
+}
+
+.calc button { padding: 7px 14px; }
+
+.calc-result { margin: 12px 0 0; font-size: 17px; }
+
+.calc-result strong { color: var(--accent); font-size: 22px; }
+
+.calc-result a { margin-left: 10px; color: var(--accent); font-size: 14px; }
+
+.calc-error { margin: 12px 0 0; color: var(--accent); }
+
+.calc-note { margin: 10px 0 0; color: var(--muted); font-size: 12px; }
+
+.guide td.hit { background: var(--accent); color: var(--bg); font-weight: 600; }
 
 .guide-note { margin-top: 24px; color: var(--muted); font-size: 13px; }
 

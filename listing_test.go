@@ -125,7 +125,9 @@ func TestCategoryPage(t *testing.T) {
 		`href="/es/product/braguita_brasilena_de_encaje_reciclado-1SB070_color_578Z.html"`,
 		`src="/dw/image/v2/BCXQ_PRD/on/demandware.static/-/Sites-TEZ_EC_COM/default/dwd606572b/images/1SB070578Z-M.jpg?sw=400&amp;sfrm=jpeg"`,
 		`<option value="price-low-to-high" selected>`, `<span aria-current="page">2</span>`,
-		`href="/es/mujer/">Mujer</a>`, "<summary>Tipo</summary>", `href="/es/mujer/ropa_interior/braguitas/brasilenas/"`,
+		`href="/es/mujer/">Mujer</a>`, "<summary>Tipo</summary>",
+		// The sidebar keeps the sort order, as Tezenis's links to subcategories.
+		`href="/es/mujer/ropa_interior/braguitas/brasilenas/?srule=price-low-to-high&amp;start=0&amp;sz=24"`,
 	} {
 		if !strings.Contains(body, want) {
 			t.Errorf("page lacks %q", want)

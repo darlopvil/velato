@@ -26,12 +26,12 @@
   <details>
     <summary>{{.Label}}</summary>
     <ul>
-      <li><a href="{{.Path}}">{{ui.SeeAll}}</a></li>
+      <li><a href="{{.Path}}{{.Query}}">{{ui.SeeAll}}</a></li>
       {{template "sections" .}}
     </ul>
   </details>
   {{else}}
-  <a href="{{.Path}}">{{.Label}}</a>
+  <a href="{{.Path}}{{.Query}}">{{.Label}}</a>
   {{end}}
 </li>
 {{end}}

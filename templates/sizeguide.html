@@ -1,6 +1,7 @@
 {{define "content"}}
 <article class="guide">
   <h1>{{ui.SizeGuideTitle}}</h1>
+  {{with .Calc}}{{template "calc" .}}{{end}}
   <nav class="guide-tabs" aria-label="{{ui.SizeGuideSections}}">
     {{range .Guide}}<a href="#{{.ID}}">{{.Label}}</a>{{end}}
   </nav>
@@ -8,21 +9,21 @@
   <section id="{{.ID}}">
     <h2>{{.Label}}</h2>
     {{range .Blocks}}
-    <details id="{{.ID}}">
+    <details id="{{.ID}}"{{if .Calc}}{{if .Calc.Size}} open{{end}}{{end}}>
       <summary>{{.Title}}</summary>
       {{range .Tables}}
       <div class="guide-table">
         <table>
-          {{range .}}<tr>{{range .}}{{if .Header}}<th{{if gt .Span 1}} colspan="{{.Span}}"{{end}}>{{.Text}}</th>{{else}}<td{{if gt .Span 1}} colspan="{{.Span}}"{{end}}>{{.Text}}</td>{{end}}{{end}}</tr>
+          {{range .}}<tr>{{range .}}{{if .Header}}<th{{if gt .Span 1}} colspan="{{.Span}}"{{end}}>{{.Text}}</th>{{else}}<td{{if gt .Span 1}} colspan="{{.Span}}"{{end}}{{if .Hit}} class="hit"{{end}}>{{.Text}}</td>{{end}}{{end}}</tr>
           {{end}}
         </table>
       </div>
       {{end}}
       {{if .Steps}}
       <h3>{{ui.HowToMeasure}}</h3>
-      <dl class="steps">
-        {{range .Steps}}<dt>{{.Title}}</dt><dd>{{.Text}}</dd>{{end}}
-      </dl>
+      <ol class="steps">
+        {{range .Steps}}<li>{{if .Image}}<img src="{{.Image}}" alt="" loading="lazy">{{end}}<div><strong>{{.Title}}</strong><p>{{.Text}}</p></div></li>{{end}}
+      </ol>
       {{end}}
     </details>
     {{end}}
@@ -30,4 +31,20 @@
   {{end}}
   <p class="guide-note">{{ui.SizeGuideNote}}</p>
 </article>
+{{end}}
+
+{{/* The bra size calculator: a plain form, sent to velato by POST so the
+     measurements stay out of the address. No JavaScript. */}}
+{{define "calc"}}
+<form class="calc" id="calc" action="/es/size-guide.html#calc" method="post">
+  <h2>{{ui.CalcTitle}}</h2>
+  <div class="calc-fields">
+    <label>{{ui.CalcUnderbust}} <input name="underbust" value="{{.Underbust}}" inputmode="decimal" autocomplete="off" maxlength="8" required></label>
+    <label>{{ui.CalcBust}} <input name="bust" value="{{.Bust}}" inputmode="decimal" autocomplete="off" maxlength="8" required></label>
+    <button type="submit">{{ui.CalcButton}}</button>
+  </div>
+  {{if .Size}}<p class="calc-result">{{ui.CalcResult}}: <strong>{{.Size}}</strong>{{if .ShopURL}} <a href="{{.ShopURL}}">{{ui.CalcShop}}</a>{{end}}</p>{{end}}
+  {{if .Error}}<p class="calc-error" role="alert">{{.Error}}</p>{{end}}
+  <p class="calc-note">{{ui.CalcPrivacy}}</p>
+</form>
 {{end}}

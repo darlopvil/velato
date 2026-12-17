@@ -26,8 +26,11 @@ import (
 // heading it sits under in its parent's list, if any ("Tipo", "Material"),
 // and GroupOpen whether Tezenis shows that group already open.
 type menuNode struct {
-	Path      string
-	Label     string
+	Path  string
+	Label string
+	// Query is what its link carries besides the path: a listing's filters
+	// and sort order, in the sidebar (see carryListing).
+	Query     string
 	Children  []*menuNode
 	Group     string
 	GroupOpen bool

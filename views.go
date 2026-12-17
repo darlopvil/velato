@@ -48,6 +48,16 @@ type uiText struct {
 	SizeGuideSections      string
 	HowToMeasure           string
 	SizeGuideNote          string
+	CalcTitle              string
+	CalcUnderbust          string
+	CalcBust               string
+	CalcButton             string
+	CalcResult             string
+	CalcShop               string
+	CalcEmpty              string
+	CalcNumber             string
+	CalcRange              string
+	CalcPrivacy            string
 	ClearFilters           string
 	PagesLabel             string
 	Previous               string
@@ -113,8 +123,9 @@ type pageData struct {
 	Category *categoryPage
 	// Product is a product page.
 	Product *productPage
-	// Guide is the size guide, by tab.
+	// Guide is the size guide, by tab, and Calc its bra size calculator.
 	Guide []guideTab
+	Calc  *braCalc
 }
 
 var templateFuncs = template.FuncMap{

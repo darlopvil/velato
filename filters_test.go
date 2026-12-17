@@ -204,6 +204,9 @@ func TestCategoryWithFilters(t *testing.T) {
 		`<input type="hidden" name="prefn1" value="color"><input type="hidden" name="prefv1" value="Negro">`,
 		`href="/es/mujer/ropa_interior/braguitas/?prefn1=color&amp;prefv1=Negro&amp;srule=price-low-to-high&amp;start=24&amp;sz=24"`,
 		"63 productos",
+		// The sidebar keeps the filters and the sort order (#13 follow-up).
+		`/brasilenas/?prefn1=color&amp;prefv1=Negro&amp;srule=price-low-to-high&amp;start=0&amp;sz=24"`,
+		`<a href="/es/size-guide.html">Guía de tallas</a>`,
 	} {
 		if !strings.Contains(body, want) {
 			t.Errorf("page lacks %q", want)

@@ -106,6 +106,7 @@ func category(w http.ResponseWriter, r *http.Request) {
 		if len(page.Sidebar.Children) == 0 && n > 1 {
 			page.Sidebar = page.Crumbs[n-2]
 		}
+		carryListing(page.Sidebar, page.Sidebar.Path, listingURL("", "", filters, sort, 0))
 	}
 	for _, id := range sortIDs {
 		page.Sorts = append(page.Sorts, sortOption{ID: id, Label: ui.SortLabels[id], Selected: id == sort})
@@ -160,4 +161,24 @@ func paginate(path, query string, filters []filter, sort string, start, count in
 		next = listingURL(path, query, filters, sort, (current+1)*tilesPerPage)
 	}
 	return pages, previous, next
+}
+
+// carryListing makes the sidebar's links keep the listing's filters and
+// sort order, so a size chosen once stays on while moving between kinds
+// of bra. Tezenis does the same in its links to subcategories (measured
+// Dec 2026: balconette/?prefn1=size&prefv1=85C&srule=price-low-to-high,
+// and ?srule= alone without filters). Only links below the sidebar's
+// category carry them: a grouped link to another branch of the menu
+// leads to other products, which those filters may not fit. The
+// breadcrumbs keep plain links.
+func carryListing(n *menuNode, root, query string) {
+	if query == "" || n == nil {
+		return
+	}
+	if strings.HasPrefix(n.Path, root) {
+		n.Query = query
+	}
+	for _, c := range n.Children {
+		carryListing(c, root, query)
+	}
 }
