@@ -112,9 +112,7 @@ func TestVideoRefusals(t *testing.T) {
 // The computer versions answer 503 from Akamai: the video guard pauses,
 // the shop's pages do not.
 func TestVideoOutageLeavesPagesAlone(t *testing.T) {
-	oldPages, oldImages := pageLimit, imageLimit
-	pageLimit, imageLimit = newLimiter(pagesBurst, pagesRate), newLimiter(imagesBurst, imagesRate)
-	t.Cleanup(func() { pageLimit, imageLimit = oldPages, oldImages })
+	freshLimits(t)
 	fakeVideos(t, func(w http.ResponseWriter, r *http.Request) { w.WriteHeader(http.StatusServiceUnavailable) })
 	if rec := getRange(t, stepVideo, ""); rec.Code != http.StatusServiceUnavailable {
 		t.Errorf("status %d", rec.Code)

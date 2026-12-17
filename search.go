@@ -18,6 +18,10 @@ const searchPath = "/es/search/"
 // offers the same filters as a category, with q first in their links (q,
 // the filters, srule). The query never reaches velato's logs.
 func search(w http.ResponseWriter, r *http.Request) {
+	if r.URL.Query().Has("cgid") && !r.URL.Query().Has("q") {
+		byCategoryID(w, r)
+		return
+	}
 	// An empty search box sends "?q=": nothing to search, back home.
 	if strings.TrimSpace(r.URL.Query().Get("q")) == "" {
 		http.Redirect(w, r, "/es/", http.StatusFound)

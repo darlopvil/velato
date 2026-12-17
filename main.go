@@ -75,6 +75,9 @@ func routes() http.Handler {
 	mux.HandleFunc("GET /es/product/", product)
 	mux.HandleFunc("GET "+sizeGuidePath, sizeGuide)
 	mux.HandleFunc("POST "+sizeGuidePath, sizeGuide)
+	for p := range styleGuidePages {
+		mux.HandleFunc("GET "+p, styleGuide)
+	}
 	// Every other page under the market is a category listing.
 	mux.HandleFunc("GET /es/", category)
 	mux.HandleFunc("GET /{$}", func(w http.ResponseWriter, r *http.Request) {

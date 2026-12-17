@@ -181,6 +181,14 @@ type upstreamResponse struct {
 	Body   []byte
 }
 
+// noRedirects marks a request whose redirect is wanted as the answer,
+// not followed: see byCategoryID.
+type noRedirects struct{}
+
+func withoutRedirects(ctx context.Context) context.Context {
+	return context.WithValue(ctx, noRedirects{}, true)
+}
+
 // call is one request in flight, shared by everyone asking for the same
 // path at the same time.
 type call struct {
@@ -228,6 +236,9 @@ func newUpstreamFor(base string, allow func(string) (kind, bool)) *upstream {
 		// No cookie jar: nothing Tezenis sets is kept or sent back.
 		Jar: nil,
 		CheckRedirect: func(req *http.Request, via []*http.Request) error {
+			if req.Context().Value(noRedirects{}) != nil {
+				return http.ErrUseLastResponse
+			}
 			if len(via) >= maxRedirects {
 				return errors.New("too many redirects")
 			}

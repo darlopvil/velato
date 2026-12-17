@@ -19,6 +19,7 @@
         {{if .Title}}<h3>{{if .URL}}<a href="{{.URL}}">{{.Title}}</a>{{else}}{{.Title}}{{end}}</h3>{{end}}
         {{if .Tags}}<p class="card-tags">{{range $i, $t := .Tags}}{{if $i}} · {{end}}{{$t}}{{end}}</p>{{end}}
         {{if .Text}}<p>{{.Text}}</p>{{end}}
+        {{if .Tip}}<p class="card-tip">{{.Tip}}</p>{{end}}
         {{if .Items}}<ul class="card-items">{{range .Items}}<li>{{.}}</li>{{end}}</ul>{{end}}
         {{with .Product}}<p class="card-product"><a href="{{.URL}}">{{.Label}}</a></p>{{end}}
         {{if .Price}}<p class="card-price">{{.Price}}</p>{{end}}

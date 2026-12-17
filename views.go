@@ -45,6 +45,8 @@ type uiText struct {
 	NoProducts             string
 	FiltersTitle           string
 	SizeGuideTitle         string
+	StyleGuideTitle        string
+	StyleGuideAll          string
 	SizeGuideSections      string
 	HowToMeasure           string
 	SizeGuideNote          string

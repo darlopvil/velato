@@ -460,6 +460,8 @@ a.pill:focus-visible { border-color: var(--muted); }
 .content-cta,
 .card-cta { color: var(--accent); }
 
+.content-card p.card-tip { padding-left: 10px; border-left: 2px solid var(--accent); font-style: italic; }
+
 .content-cards {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));

@@ -52,6 +52,7 @@ type contentCard struct {
 	Number  string // the denier of a step of the scale
 	Title   string
 	Text    string
+	Tip     string
 	Tags    []string
 	Items   []string
 	CTA     string
@@ -111,9 +112,9 @@ func first(re *regexp.Regexp, s string) string {
 	return ""
 }
 
-// contentURL turns a link of a content page into velato's: a category,
-// a product, the size guide or another guide velato shows. Anything else
-// (Tezenis's style guide, another market, "#") gets no link.
+// contentURL turns a link of a content page into velato's: a category
+// (also by its id), a product, the size or style guide. Anything else
+// (another market, "#") gets no link.
 func contentURL(href string) string {
 	u, err := url.Parse(html.UnescapeString(strings.TrimSpace(href)))
 	if err != nil || (u.Host != "" && u.Host != upstreamHost) {
@@ -123,6 +124,10 @@ func contentURL(href string) string {
 	switch {
 	case p == sizeGuidePath:
 		return p
+	case styleGuidePages[p]:
+		return p
+	case p == searchPath:
+		return cgidLink(u)
 	case productRoute.MatchString(p):
 		return p
 	case productLink.MatchString(p):

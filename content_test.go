@@ -142,7 +142,15 @@ func TestContentURL(t *testing.T) {
 		"https://www.tezenis.com/es/product/a_b-1ZC30C_color_581Z.html":                   "/es/product/a_b-1ZC30C_color_581Z.html",
 		"https://www.tezenis.com/es/guia/basic/":                                          "/es/guia/basic/",
 		"https://www.tezenis.com/es/size-guide.html":                                      sizeGuidePath,
-		"https://www.tezenis.com/es/style-guide.html":                                     "",
+		"https://www.tezenis.com/es/style-guide.html":                                     "/es/style-guide.html",
+		"https://www.tezenis.com/es/style-guide-woman-bras.html":                          "/es/style-guide-woman-bras.html",
+		"https://www.tezenis.com/es/style-guide-woman-socks.html":                         "",
+		"https://www.tezenis.com/es/style-guide.html?tab.reg=1":                           "/es/style-guide.html",
+		"https://www.tezenis.com/es/search/?cgid=Tezenis_Women_Knitwear_Sweatshirts":      "/es/search/?cgid=Tezenis_Women_Knitwear_Sweatshirts",
+		"https://www.tezenis.com/es/search/?cgid=Tezenis_Kids_Girls-Swimwear":             "/es/search/?cgid=Tezenis_Kids_Girls-Swimwear",
+		"/es/search/?cgid=a&q=b":                                                          "",
+		"/es/search/?cgid=a%2Fb":                                                          "",
+		"/es/search/?q=pijama":                                                            "",
 		"https://www.tezenis.com/it/donna/calze/":                                         "",
 		"https://www.tezenis.com/es/cart/":                                                "",
 		"https://evil.example/es/guia/basic/":                                             "",
@@ -172,7 +180,7 @@ func TestContentPages(t *testing.T) {
 				t.Errorf("%s lacks %q", path, want)
 			}
 		}
-		for _, unwanted := range []string{"productos", "<script", "<video", ".mp4", "data:image", "BraGuide_tzn.svg", "www.tezenis.com", "calzedonia", "Tezenis Club", "style-guide"} {
+		for _, unwanted := range []string{"productos", "<script", "<video", ".mp4", "data:image", "BraGuide_tzn.svg", "www.tezenis.com", "calzedonia", "Tezenis Club", "Ver guía"} {
 			if strings.Contains(got, unwanted) {
 				t.Errorf("%s contains %q", path, unwanted)
 			}
